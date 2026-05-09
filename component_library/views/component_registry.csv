@@ -1,0 +1,14 @@
+id,name,component_kind,category,status,planning_priority,production_allowed,commercial_allowed,terms_status,license_status,payload_schema
+source.geocode_census,U.S. Census Geocoder,source,geocoding,candidate,primary,True,unknown,review_required,public government service; terms review required,geocoded_point_v1
+source.lidar_usgs_3dep_ept,USGS 3DEP EPT LiDAR Access,source,elevation_lidar,candidate,primary,True,unknown,review_required,"likely public/open data, project-dependent",lidar_point_cloud_v1
+source.lidar_opentopography_api,OpenTopography LiDAR API,source,elevation_lidar,candidate,fallback,unknown,unknown,review_required,dataset-dependent,lidar_point_cloud_v1
+source.naip_imagery,NAIP Aerial Imagery,source,imagery,candidate,primary,unknown,unknown,review_required,"public/open imagery, terms review required",orthophoto_image_chip_v1
+source.building_footprints_microsoft_us,Microsoft U.S. Building Footprints,source,building_footprints,candidate,fallback,unknown,unknown,review_required,ODbL,building_footprint_set_v1
+transform.projected_crs_geometry,Projected CRS Geometry Operations,transformation,geometry,candidate,primary,True,True,review_required,library-dependent; generally permissive stack possible,selected_building_v1
+selector.lidar_source_selector,LiDAR Source Selector,selector,source_selection,candidate,primary,True,True,reviewed,internal logic,selected_component_plan_v1
+estimator.roof_plane_fit_lidar,LiDAR Roof-Plane Area Estimator,estimator,roof_area,candidate,primary,True,True,review_required,internal algorithm using permissive dependencies preferred,roof_area_estimate_v1
+estimator.footprint_pitch_area,Footprint × Pitch Area Estimator,estimator,roof_area,candidate,fallback,True,True,reviewed,internal simple formula,roof_area_estimate_v1
+quality.lidar_quality_assessor,LiDAR Quality Assessor,quality_assessor,quality,candidate,primary,True,True,reviewed,internal logic,quality_report_v1
+fusion.roof_area_moe,Roof Area Mixture-of-Experts Fusion,fusion,model_combination,candidate,primary,True,True,reviewed,internal logic,roof_area_estimate_v1
+product_decision.automated_return_policy,Automated Return / Cannot-Estimate Policy,product_decision,product_decision,candidate,primary,True,True,reviewed,internal policy,product_decision_v1
+dev.manual_labeling_workbench,Development-Only Manual Labeling Workbench,development_only,development_only,candidate,development_only,False,False,blocked,not applicable for production,development_label_v1

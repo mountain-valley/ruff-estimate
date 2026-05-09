@@ -1,0 +1,36 @@
+- id: raw_address
+  description: User-provided address string.
+- id: normalized_address
+  description: Parsed and standardized address fields.
+- id: geocoded_point
+  description: Latitude/longitude coordinate plus geocode metadata.
+- id: parcel_polygon
+  description: Property parcel boundary polygon.
+- id: building_footprint_set
+  description: Candidate building polygons from a source.
+- id: selected_building
+  description: Chosen target building/roof footprint and match confidence.
+- id: building_search_bounds
+  description: Bounding box or polygon used to query source data.
+- id: orthophoto_image_chip
+  description: Georeferenced overhead image chip.
+- id: lidar_point_cloud
+  description: Cropped point cloud for the target building area.
+- id: dsm_raster
+  description: Digital surface model raster.
+- id: roof_plane_set
+  description: Estimated roof facets with geometry, normals, pitch, area.
+- id: pitch_estimate
+  description: Roof pitch or pitch distribution.
+- id: roof_area_estimate
+  description: Single quantitative estimate of roof surface area.
+- id: quality_report
+  description: Component/source/estimate quality diagnostics.
+- id: selected_component_plan
+  description: Selector output choosing downstream components.
+- id: fused_roof_area_estimate
+  description: Combined estimate from multiple estimators.
+- id: product_decision
+  description: Automated decision to return or not return an estimate.
+- id: final_roof_measurement_report
+  description: Customer-facing or API-facing final report.

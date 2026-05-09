@@ -1,0 +1,33 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Selected Component Plan Payload",
+  "type": "object",
+  "required": [
+    "selected_components",
+    "source_rankings",
+    "reason_codes"
+  ],
+  "properties": {
+    "selected_components": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "source_rankings": {
+      "type": "array"
+    },
+    "reason_codes": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "blocked_components": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    }
+  }
+}

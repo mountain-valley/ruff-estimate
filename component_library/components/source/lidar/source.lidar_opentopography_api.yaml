@@ -1,0 +1,110 @@
+id: source.lidar_opentopography_api
+name: OpenTopography LiDAR API
+version: 0.1.0
+component_kind: source
+category: elevation_lidar
+status: candidate
+summary: Retrieve LiDAR/topographic data from OpenTopography APIs.
+role: Alternative LiDAR/topographic source for areas indexed by OpenTopography.
+purpose: Alternative LiDAR/topographic source for areas indexed by OpenTopography.
+artifact_contract:
+  inputs:
+  - artifact_type: building_search_bounds
+    required: true
+    description: Bounding box or polygon for query.
+    constraints: []
+  - artifact_type: selected_building
+    required: false
+    description: Target building used for crop/filter.
+    constraints: []
+  outputs:
+  - artifact_type: lidar_point_cloud
+    required: true
+    description: Point cloud or derived topographic artifact.
+    constraints: []
+agent_contract:
+  planning_priority: fallback
+  agent_notes: Keep separate from USGS 3DEP. Coverage, license, and API behavior are
+    dataset-dependent.
+  preconditions: []
+  rejection_conditions: []
+  automated_escalation_triggers: []
+sources_tools:
+  free:
+  - OpenTopography API
+  paid: []
+  optional: []
+production:
+  allowed_in_production: unknown
+  allowed_in_commercial_product: unknown
+  requires_human_review: false
+  can_fail_closed: true
+  notes: Must review OpenTopography and dataset-specific terms before production.
+commercialization:
+  implementation_strategy: api_call
+  license_status: dataset-dependent
+  terms_status: review_required
+  attribution_required: unknown
+  copyleft_or_sharealike_risk: unknown
+  paid_usage_required: unknown
+  notes: Use only after terms review for each data source.
+dependencies:
+  software:
+  - requests
+  - PDAL optional
+  - laspy optional
+  datasets:
+  - OpenTopography indexed datasets
+  APIs:
+  - OpenTopography
+  models: []
+  hardware: []
+cost:
+  money: free_or_quota_limited
+  compute: medium
+  storage: medium
+  latency: batch
+accuracy:
+  reported_metrics: []
+  expected_error_modes:
+  - No dataset coverage
+  - Coarse DEM not suitable for roof geometry
+  - Dataset-specific quality
+  confidence_estimation: empirical
+geographic_coverage:
+  countries: []
+  regions: []
+  coverage_notes: Regional and dataset-dependent.
+implementation_notes:
+  suggested_language: Python
+  implementation_difficulty: unknown
+  steps: []
+  edge_cases: []
+integration:
+  compatible_with: []
+  alternatives: []
+  upstream_requirements: []
+  downstream_consumers: []
+runtime:
+  envelope_schema: component_runtime_result_v1
+  payload_schema: lidar_point_cloud_v1
+  output_artifact_types:
+  - lidar_point_cloud
+validation:
+  test_inputs: []
+  expected_outputs: []
+  evaluation_metrics: []
+  benchmark_sources: []
+references:
+  papers: []
+  documentation:
+  - https://portal.opentopography.org/apidocs/
+  repositories: []
+  datasets: []
+  websites:
+  - https://opentopography.org/developers
+tags:
+- lidar
+- opentopography
+- source
+- fallback

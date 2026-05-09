@@ -1,0 +1,23 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Building Footprint Set Payload",
+  "type": "object",
+  "required": [
+    "features",
+    "crs"
+  ],
+  "properties": {
+    "features": {
+      "type": "array"
+    },
+    "crs": {
+      "type": "string"
+    },
+    "source": {
+      "type": "string"
+    },
+    "match_confidence": {
+      "type": "number"
+    }
+  }
+}

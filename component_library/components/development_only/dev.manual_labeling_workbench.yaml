@@ -1,0 +1,102 @@
+id: dev.manual_labeling_workbench
+name: Development-Only Manual Labeling Workbench
+version: 0.1.0
+component_kind: development_only
+category: development_only
+status: candidate
+summary: Manual annotation/QA tool for creating validation labels; not production.
+role: Support dataset creation, debugging, and validation during development.
+purpose: Support dataset creation, debugging, and validation during development.
+artifact_contract:
+  inputs:
+  - artifact_type: orthophoto_image_chip
+    required: false
+    description: Imagery overlay.
+    constraints: []
+  - artifact_type: lidar_point_cloud
+    required: false
+    description: Point cloud overlay.
+    constraints: []
+  outputs:
+  - artifact_type: quality_report
+    required: false
+    description: Human-created labels or QA notes for development only.
+    constraints: []
+agent_contract:
+  planning_priority: development_only
+  agent_notes: Never include in production pipeline. Useful for labels, QA, and failure
+    analysis.
+  preconditions: []
+  rejection_conditions: []
+  automated_escalation_triggers: []
+sources_tools:
+  free:
+  - QGIS
+  - Leaflet
+  - Jupyter
+  paid:
+  - Mapbox/Google basemaps optional
+  optional: []
+production:
+  allowed_in_production: false
+  allowed_in_commercial_product: false
+  requires_human_review: false
+  can_fail_closed: true
+  notes: Explicitly development-only. Production pipelines must not depend on this.
+commercialization:
+  implementation_strategy: blocked
+  license_status: not applicable for production
+  terms_status: blocked
+  attribution_required: unknown
+  copyleft_or_sharealike_risk: unknown
+  paid_usage_required: unknown
+  notes: Use only for internal development and labeling.
+dependencies:
+  software: []
+  datasets: []
+  APIs: []
+  models: []
+  hardware: []
+cost:
+  money: free_or_optional_paid
+  compute: low
+  storage: medium
+  latency: human_time
+accuracy:
+  reported_metrics: []
+  expected_error_modes: []
+  confidence_estimation: unknown
+geographic_coverage:
+  countries: []
+  regions: []
+  coverage_notes: ''
+implementation_notes:
+  suggested_language: Python
+  implementation_difficulty: unknown
+  steps: []
+  edge_cases: []
+integration:
+  compatible_with: []
+  alternatives: []
+  upstream_requirements: []
+  downstream_consumers: []
+runtime:
+  envelope_schema: component_runtime_result_v1
+  payload_schema: development_label_v1
+  output_artifact_types:
+  - quality_report
+validation:
+  test_inputs: []
+  expected_outputs: []
+  evaluation_metrics: []
+  benchmark_sources: []
+references:
+  papers: []
+  documentation: []
+  repositories: []
+  datasets: []
+  websites: []
+tags:
+- development-only
+- manual-labeling
+- not-production

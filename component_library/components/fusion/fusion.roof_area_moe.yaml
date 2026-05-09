@@ -1,0 +1,104 @@
+id: fusion.roof_area_moe
+name: Roof Area Mixture-of-Experts Fusion
+version: 0.1.0
+component_kind: fusion
+category: model_combination
+status: candidate
+summary: Combine multiple roof-area estimates using source quality, uncertainty, and
+  disagreement.
+role: Fuse independent area estimates or choose the most reliable estimator under
+  automated rules.
+purpose: Fuse independent area estimates or choose the most reliable estimator under
+  automated rules.
+artifact_contract:
+  inputs:
+  - artifact_type: roof_area_estimate
+    required: true
+    description: One or more component estimates.
+    constraints:
+    - At least one valid estimate
+  - artifact_type: quality_report
+    required: false
+    description: Quality diagnostics for estimates/sources.
+    constraints: []
+  outputs:
+  - artifact_type: fused_roof_area_estimate
+    required: true
+    description: Final internal fused estimate before product decision.
+    constraints: []
+agent_contract:
+  planning_priority: primary
+  agent_notes: Weighted averaging can be worse than selecting the best expert. Start
+    rule-based; calibrate only with ground truth.
+  preconditions: []
+  rejection_conditions: []
+  automated_escalation_triggers: []
+sources_tools:
+  free:
+  - scikit-learn optional
+  - custom rules
+  paid: []
+  optional: []
+production:
+  allowed_in_production: true
+  allowed_in_commercial_product: true
+  requires_human_review: false
+  can_fail_closed: true
+  notes: Must fail closed on strong disagreement.
+commercialization:
+  implementation_strategy: reimplementation
+  license_status: internal logic
+  terms_status: reviewed
+  attribution_required: false
+  copyleft_or_sharealike_risk: none
+  paid_usage_required: false
+  notes: ''
+dependencies:
+  software: []
+  datasets: []
+  APIs: []
+  models: []
+  hardware: []
+cost:
+  money: free
+  compute: low
+  storage: low
+  latency: interactive
+accuracy:
+  reported_metrics: []
+  expected_error_modes: []
+  confidence_estimation: unknown
+geographic_coverage:
+  countries: []
+  regions: []
+  coverage_notes: ''
+implementation_notes:
+  suggested_language: Python
+  implementation_difficulty: unknown
+  steps: []
+  edge_cases: []
+integration:
+  compatible_with: []
+  alternatives: []
+  upstream_requirements: []
+  downstream_consumers: []
+runtime:
+  envelope_schema: component_runtime_result_v1
+  payload_schema: roof_area_estimate_v1
+  output_artifact_types:
+  - fused_roof_area_estimate
+validation:
+  test_inputs: []
+  expected_outputs: []
+  evaluation_metrics: []
+  benchmark_sources: []
+references:
+  papers: []
+  documentation: []
+  repositories: []
+  datasets: []
+  websites: []
+tags:
+- fusion
+- mixture-of-experts
+- area

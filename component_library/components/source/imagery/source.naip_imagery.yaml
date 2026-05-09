@@ -1,0 +1,106 @@
+id: source.naip_imagery
+name: NAIP Aerial Imagery
+version: 0.1.0
+component_kind: source
+category: imagery
+status: candidate
+summary: Free U.S. aerial imagery for segmentation and visual quality features.
+role: Retrieve georeferenced overhead imagery around the selected building.
+purpose: Retrieve georeferenced overhead imagery around the selected building.
+artifact_contract:
+  inputs:
+  - artifact_type: building_search_bounds
+    required: true
+    description: Image query bounds.
+    constraints:
+    - United States coverage
+  outputs:
+  - artifact_type: orthophoto_image_chip
+    required: true
+    description: Georeferenced image chip with acquisition metadata.
+    constraints: []
+agent_contract:
+  planning_priority: primary
+  agent_notes: Use for segmentation, tree/occlusion signals, and overlays. Do not
+    infer pitch from NAIP alone unless paired with additional methods.
+  preconditions: []
+  rejection_conditions: []
+  automated_escalation_triggers: []
+sources_tools:
+  free:
+  - USDA/NAIP
+  - USGS NAIP ImageServer
+  - Microsoft Planetary Computer NAIP
+  paid: []
+  optional: []
+production:
+  allowed_in_production: unknown
+  allowed_in_commercial_product: unknown
+  requires_human_review: false
+  can_fail_closed: true
+  notes: Terms and derived-data rights need review.
+commercialization:
+  implementation_strategy: api_call
+  license_status: public/open imagery, terms review required
+  terms_status: review_required
+  attribution_required: unknown
+  copyleft_or_sharealike_risk: low
+  paid_usage_required: false
+  notes: Review imagery service and redistribution restrictions.
+dependencies:
+  software:
+  - rasterio
+  - requests
+  - rio-tiler optional
+  datasets:
+  - NAIP
+  APIs:
+  - ImageServer/STAC optional
+  models: []
+  hardware: []
+cost:
+  money: free
+  compute: medium
+  storage: medium
+  latency: interactive_or_batch
+accuracy:
+  reported_metrics: []
+  expected_error_modes: []
+  confidence_estimation: unknown
+geographic_coverage:
+  countries: []
+  regions: []
+  coverage_notes: ''
+implementation_notes:
+  suggested_language: Python
+  implementation_difficulty: unknown
+  steps: []
+  edge_cases: []
+integration:
+  compatible_with: []
+  alternatives: []
+  upstream_requirements: []
+  downstream_consumers: []
+runtime:
+  envelope_schema: component_runtime_result_v1
+  payload_schema: orthophoto_image_chip_v1
+  output_artifact_types:
+  - orthophoto_image_chip
+validation:
+  test_inputs: []
+  expected_outputs: []
+  evaluation_metrics: []
+  benchmark_sources: []
+references:
+  papers: []
+  documentation:
+  - https://catalog.data.gov/dataset/national-agriculture-imagery-program-naip-imagery
+  repositories: []
+  datasets:
+  - https://naip-usdaonline.hub.arcgis.com/
+  websites: []
+tags:
+- imagery
+- naip
+- source
+- us

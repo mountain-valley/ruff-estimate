@@ -1,0 +1,53 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Automated Product Decision Payload",
+  "type": "object",
+  "required": [
+    "automation_decision",
+    "allowed_to_return",
+    "confidence_grade",
+    "reasons"
+  ],
+  "properties": {
+    "automation_decision": {
+      "type": "string",
+      "enum": [
+        "return_estimate",
+        "return_estimate_with_low_confidence",
+        "use_fallback_source",
+        "cannot_estimate"
+      ]
+    },
+    "allowed_to_return": {
+      "type": "boolean"
+    },
+    "confidence_grade": {
+      "type": "string",
+      "enum": [
+        "A",
+        "B",
+        "C",
+        "D",
+        "F"
+      ]
+    },
+    "reasons": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "fallbacks_used": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "recommended_next_automated_actions": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    }
+  }
+}

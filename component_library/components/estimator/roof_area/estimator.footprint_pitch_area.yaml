@@ -1,0 +1,110 @@
+id: estimator.footprint_pitch_area
+name: Footprint × Pitch Area Estimator
+version: 0.1.0
+component_kind: estimator
+category: roof_area
+status: candidate
+summary: Fallback area estimate from projected footprint area and pitch estimate/prior.
+role: Produce an approximate roof surface area estimate when detailed 3D geometry
+  is unavailable.
+purpose: Produce an approximate roof surface area estimate when detailed 3D geometry
+  is unavailable.
+artifact_contract:
+  inputs:
+  - artifact_type: selected_building
+    required: true
+    description: Projected building or roof footprint.
+    constraints:
+    - Projected CRS
+  - artifact_type: pitch_estimate
+    required: false
+    description: Observed pitch or pitch prior distribution.
+    constraints: []
+  outputs:
+  - artifact_type: roof_area_estimate
+    required: true
+    description: Approximate pitch-corrected area estimate.
+    constraints: []
+agent_contract:
+  planning_priority: fallback
+  agent_notes: Keep uncertainty wide unless pitch is measured. Useful sanity-check
+    baseline even when better estimators exist.
+  preconditions: []
+  rejection_conditions: []
+  automated_escalation_triggers: []
+sources_tools:
+  free:
+  - GeoPandas
+  - Shapely
+  - simple math
+  paid: []
+  optional: []
+production:
+  allowed_in_production: true
+  allowed_in_commercial_product: true
+  requires_human_review: false
+  can_fail_closed: true
+  notes: Return low confidence if using pitch priors only.
+commercialization:
+  implementation_strategy: reimplementation
+  license_status: internal simple formula
+  terms_status: reviewed
+  attribution_required: false
+  copyleft_or_sharealike_risk: none
+  paid_usage_required: false
+  notes: Formula is generic; dependency licenses still reviewed.
+dependencies:
+  software: []
+  datasets: []
+  APIs: []
+  models: []
+  hardware: []
+cost:
+  money: free
+  compute: low
+  storage: low
+  latency: interactive
+accuracy:
+  reported_metrics: []
+  expected_error_modes:
+  - Complex roofs
+  - Multiple pitches
+  - Overhangs
+  - Bad footprint
+  - Pitch prior bias
+  confidence_estimation: heuristic
+geographic_coverage:
+  countries: []
+  regions: []
+  coverage_notes: ''
+implementation_notes:
+  suggested_language: Python
+  implementation_difficulty: unknown
+  steps: []
+  edge_cases: []
+integration:
+  compatible_with: []
+  alternatives: []
+  upstream_requirements: []
+  downstream_consumers: []
+runtime:
+  envelope_schema: component_runtime_result_v1
+  payload_schema: roof_area_estimate_v1
+  output_artifact_types:
+  - roof_area_estimate
+validation:
+  test_inputs: []
+  expected_outputs: []
+  evaluation_metrics: []
+  benchmark_sources: []
+references:
+  papers: []
+  documentation: []
+  repositories: []
+  datasets: []
+  websites: []
+tags:
+- estimator
+- fallback
+- area
+- pitch

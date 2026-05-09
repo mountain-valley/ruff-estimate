@@ -1,0 +1,21 @@
+id: policy.production_automation_v1
+name: Fully Automated Production Policy
+manual_review_allowed: false
+
+allowed_product_decisions:
+  - return_estimate
+  - return_estimate_with_low_confidence
+  - use_fallback_source
+  - cannot_estimate
+
+rules:
+  - id: no_manual_review
+    description: Production pipelines must not include development_only components or human review steps.
+  - id: fail_closed
+    description: If selected-building confidence, source quality, or estimator agreement is too low, return cannot_estimate or use automated fallback.
+  - id: source_separation
+    description: Each API/source is represented as a distinct source component.
+  - id: commercial_filter
+    description: Production selectors must filter out components whose commercial terms are blocked or unresolved unless explicitly allowed by business policy.
+  - id: projected_crs
+    description: All area, length, distance, and buffer computations must occur in a projected CRS.

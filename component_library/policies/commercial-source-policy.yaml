@@ -1,0 +1,21 @@
+id: policy.commercial_source_policy_v1
+name: Commercial Source Selection Policy
+
+default_behavior:
+  allow_unknown_terms_in_development: true
+  allow_unknown_terms_in_production: false
+  allow_high_copyleft_risk_in_production: false
+  allow_reference_only_in_production: false
+
+preferred_components:
+  - internally implemented algorithms
+  - permissively licensed dependencies
+  - paid APIs with reviewed commercial terms
+  - public/open government datasets with reviewed terms
+
+blocked_without_review:
+  - unclear license repositories
+  - GPL/AGPL/LGPL code as direct dependency
+  - noncommercial data/code
+  - scraping targets whose terms prohibit automated access
+  - sources with unclear derived-data restrictions

@@ -1,0 +1,101 @@
+id: source.geocode_census
+name: U.S. Census Geocoder
+version: 0.1.0
+component_kind: source
+category: geocoding
+status: candidate
+summary: Free U.S. address-to-coordinate and geography lookup.
+role: Convert a normalized U.S. address into a geocoded point and match metadata.
+purpose: Convert a normalized U.S. address into a geocoded point and match metadata.
+artifact_contract:
+  inputs:
+  - artifact_type: normalized_address
+    required: true
+    description: Structured address fields.
+    constraints:
+    - U.S. addresses only
+  outputs:
+  - artifact_type: geocoded_point
+    required: true
+    description: Latitude/longitude coordinate with confidence metadata.
+    constraints: []
+agent_contract:
+  planning_priority: primary
+  agent_notes: Good free default geocoder. Cross-check if rooftop-level precision
+    matters.
+  preconditions: []
+  rejection_conditions: []
+  automated_escalation_triggers: []
+sources_tools:
+  free:
+  - Census Geocoder REST API
+  paid: []
+  optional: []
+production:
+  allowed_in_production: true
+  allowed_in_commercial_product: unknown
+  requires_human_review: false
+  can_fail_closed: true
+  notes: Confirm terms and rate limits before commercial launch.
+commercialization:
+  implementation_strategy: api_call
+  license_status: public government service; terms review required
+  terms_status: review_required
+  attribution_required: unknown
+  copyleft_or_sharealike_risk: low
+  paid_usage_required: false
+  notes: Commercial use should be reviewed against current Census geocoder policy.
+dependencies:
+  software: []
+  datasets:
+  - MAF/TIGER derived geocoder data
+  APIs:
+  - Census Geocoder
+  models: []
+  hardware: []
+cost:
+  money: free
+  compute: low
+  storage: low
+  latency: interactive
+accuracy:
+  reported_metrics: []
+  expected_error_modes: []
+  confidence_estimation: unknown
+geographic_coverage:
+  countries:
+  - United States
+  regions: []
+  coverage_notes: U.S.-focused; may interpolate along street ranges.
+implementation_notes:
+  suggested_language: Python
+  implementation_difficulty: unknown
+  steps: []
+  edge_cases: []
+integration:
+  compatible_with: []
+  alternatives: []
+  upstream_requirements: []
+  downstream_consumers: []
+runtime:
+  envelope_schema: component_runtime_result_v1
+  payload_schema: geocoded_point_v1
+  output_artifact_types:
+  - geocoded_point
+validation:
+  test_inputs: []
+  expected_outputs: []
+  evaluation_metrics: []
+  benchmark_sources: []
+references:
+  papers: []
+  documentation:
+  - https://www.census.gov/programs-surveys/geography/technical-documentation/complete-technical-documentation/census-geocoder.html
+  repositories: []
+  datasets: []
+  websites:
+  - https://geocoding.geo.census.gov/geocoder/
+tags:
+- geocoding
+- free
+- us

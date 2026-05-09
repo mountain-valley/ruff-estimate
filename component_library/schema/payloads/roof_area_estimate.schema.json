@@ -1,0 +1,43 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Roof Area Estimate Payload",
+  "type": "object",
+  "required": [
+    "area_ft2",
+    "method",
+    "quality_score"
+  ],
+  "properties": {
+    "area_ft2": {
+      "type": "number"
+    },
+    "area_m2": {
+      "type": "number"
+    },
+    "sigma_ft2": {
+      "type": "number"
+    },
+    "confidence_interval_ft2": {
+      "type": "array",
+      "items": {
+        "type": "number"
+      },
+      "minItems": 2,
+      "maxItems": 2
+    },
+    "roofing_squares": {
+      "type": "number"
+    },
+    "method": {
+      "type": "string"
+    },
+    "quality_score": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1
+    },
+    "component_estimator_version": {
+      "type": "string"
+    }
+  }
+}

@@ -1,0 +1,81 @@
+id: pipeline.fully_automated_lidar_first
+name: Fully Automated LiDAR-First Roof Measurement Pipeline
+version: 0.3.0
+production_allowed: true
+manual_review_allowed: false
+
+inputs:
+  - raw_address
+
+outputs:
+  - final_roof_measurement_report
+  - product_decision
+
+components:
+  - source.geocode_census
+  - source.building_footprints_microsoft_us
+  - transform.projected_crs_geometry
+  - selector.lidar_source_selector
+  - source.lidar_usgs_3dep_ept
+  - source.lidar_opentopography_api
+  - quality.lidar_quality_assessor
+  - estimator.roof_plane_fit_lidar
+  - estimator.footprint_pitch_area
+  - fusion.roof_area_moe
+  - product_decision.automated_return_policy
+
+graph:
+  - from: raw_address
+    to: source.geocode_census
+  - from: source.geocode_census
+    to: source.building_footprints_microsoft_us
+  - from: source.building_footprints_microsoft_us
+    to: transform.projected_crs_geometry
+  - from:
+      - source.geocode_census
+      - transform.projected_crs_geometry
+    to: selector.lidar_source_selector
+  - from: selector.lidar_source_selector
+    to:
+      - source.lidar_usgs_3dep_ept
+      - source.lidar_opentopography_api
+  - from:
+      - source.lidar_usgs_3dep_ept
+      - source.lidar_opentopography_api
+    to: quality.lidar_quality_assessor
+  - from:
+      - quality.lidar_quality_assessor
+      - transform.projected_crs_geometry
+    to: estimator.roof_plane_fit_lidar
+  - from: transform.projected_crs_geometry
+    to: estimator.footprint_pitch_area
+  - from:
+      - estimator.roof_plane_fit_lidar
+      - estimator.footprint_pitch_area
+      - quality.lidar_quality_assessor
+    to: fusion.roof_area_moe
+  - from: fusion.roof_area_moe
+    to: product_decision.automated_return_policy
+
+fallbacks:
+  - if: lidar_source_selector returns no available production-approved LiDAR source
+    use:
+      - estimator.footprint_pitch_area
+  - if: roof_plane_fit_lidar invalid
+    use:
+      - estimator.footprint_pitch_area
+  - if: fused estimates disagree too strongly
+    use:
+      - product_decision.automated_return_policy
+
+automated_decision_policy:
+  allowed_decisions:
+    - return_estimate
+    - return_estimate_with_low_confidence
+    - use_fallback_source
+    - cannot_estimate
+  cannot_estimate_conditions:
+    - no reliable selected building
+    - no production-approved source sufficient for estimate
+    - estimator disagreement exceeds configured threshold
+    - source or licensing policy blocks all viable paths

@@ -1,0 +1,86 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.com/roof-estimator/schema/runtime-result-envelope.schema.json",
+  "title": "Component Runtime Result Envelope",
+  "type": "object",
+  "required": [
+    "component_id",
+    "run_id",
+    "status",
+    "valid",
+    "output_type",
+    "payload",
+    "diagnostics",
+    "warnings",
+    "errors",
+    "provenance"
+  ],
+  "properties": {
+    "component_id": {
+      "type": "string"
+    },
+    "run_id": {
+      "type": "string"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "success",
+        "partial_success",
+        "failed",
+        "skipped",
+        "blocked"
+      ]
+    },
+    "valid": {
+      "type": "boolean"
+    },
+    "output_type": {
+      "type": "string"
+    },
+    "payload": {
+      "type": "object"
+    },
+    "diagnostics": {
+      "type": "object"
+    },
+    "warnings": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "errors": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "provenance": {
+      "type": "object",
+      "properties": {
+        "source_urls": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "query_timestamp_utc": {
+          "type": "string"
+        },
+        "data_dates": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "component_version": {
+          "type": "string"
+        },
+        "terms_snapshot": {
+          "type": "string"
+        }
+      }
+    }
+  }
+}

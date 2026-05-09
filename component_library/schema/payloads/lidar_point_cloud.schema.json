@@ -1,0 +1,36 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "LiDAR Point Cloud Payload",
+  "type": "object",
+  "required": [
+    "point_cloud_uri",
+    "point_count",
+    "crs"
+  ],
+  "properties": {
+    "point_cloud_uri": {
+      "type": "string"
+    },
+    "point_count": {
+      "type": "integer"
+    },
+    "point_density_per_m2": {
+      "type": "number"
+    },
+    "crs": {
+      "type": "string"
+    },
+    "bounds": {
+      "type": "array"
+    },
+    "classification_summary": {
+      "type": "object"
+    },
+    "source_project": {
+      "type": "string"
+    },
+    "lidar_date": {
+      "type": "string"
+    }
+  }
+}

@@ -1,0 +1,105 @@
+id: transform.projected_crs_geometry
+name: Projected CRS Geometry Operations
+version: 0.1.0
+component_kind: transformation
+category: geometry
+status: candidate
+summary: Reproject geometry before area, length, distance, and buffer operations.
+role: Convert geometries into a suitable projected CRS and compute stable geometric
+  features.
+purpose: Convert geometries into a suitable projected CRS and compute stable geometric
+  features.
+artifact_contract:
+  inputs:
+  - artifact_type: selected_building
+    required: true
+    description: Building geometry with CRS.
+    constraints:
+    - Input CRS must be known
+  outputs:
+  - artifact_type: selected_building
+    required: true
+    description: Geometry with local projected CRS and area/length metadata.
+    constraints: []
+agent_contract:
+  planning_priority: primary
+  agent_notes: Never compute roof area from coordinates in degrees. Local UTM is usually
+    acceptable for one property.
+  preconditions: []
+  rejection_conditions: []
+  automated_escalation_triggers: []
+sources_tools:
+  free:
+  - GeoPandas
+  - pyproj
+  - Shapely
+  paid: []
+  optional: []
+production:
+  allowed_in_production: true
+  allowed_in_commercial_product: true
+  requires_human_review: false
+  can_fail_closed: true
+  notes: Open-source dependency license review still required.
+commercialization:
+  implementation_strategy: direct_dependency
+  license_status: library-dependent; generally permissive stack possible
+  terms_status: review_required
+  attribution_required: unknown
+  copyleft_or_sharealike_risk: low
+  paid_usage_required: false
+  notes: Verify exact versions/licenses.
+dependencies:
+  software:
+  - geopandas
+  - pyproj
+  - shapely
+  datasets: []
+  APIs: []
+  models: []
+  hardware: []
+cost:
+  money: free
+  compute: low
+  storage: low
+  latency: interactive
+accuracy:
+  reported_metrics: []
+  expected_error_modes: []
+  confidence_estimation: unknown
+geographic_coverage:
+  countries: []
+  regions: []
+  coverage_notes: ''
+implementation_notes:
+  suggested_language: Python
+  implementation_difficulty: unknown
+  steps: []
+  edge_cases: []
+integration:
+  compatible_with: []
+  alternatives: []
+  upstream_requirements: []
+  downstream_consumers: []
+runtime:
+  envelope_schema: component_runtime_result_v1
+  payload_schema: selected_building_v1
+  output_artifact_types:
+  - selected_building
+validation:
+  test_inputs: []
+  expected_outputs: []
+  evaluation_metrics: []
+  benchmark_sources: []
+references:
+  papers: []
+  documentation:
+  - https://geopandas.org/en/stable/docs/user_guide/projections.html
+  - https://geopandas.org/en/stable/docs/reference/api/geopandas.GeoDataFrame.estimate_utm_crs.html
+  repositories: []
+  datasets: []
+  websites: []
+tags:
+- geometry
+- crs
+- area

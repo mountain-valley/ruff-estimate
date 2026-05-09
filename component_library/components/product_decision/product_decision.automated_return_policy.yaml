@@ -1,0 +1,100 @@
+id: product_decision.automated_return_policy
+name: Automated Return / Cannot-Estimate Policy
+version: 0.1.0
+component_kind: product_decision
+category: product_decision
+status: candidate
+summary: Decide whether the product may return an estimate, return a low-confidence
+  estimate, use fallbacks, or cannot estimate.
+role: Replace manual review with fully automated product decisions.
+purpose: Replace manual review with fully automated product decisions.
+artifact_contract:
+  inputs:
+  - artifact_type: fused_roof_area_estimate
+    required: false
+    description: Fused estimate if available.
+    constraints: []
+  - artifact_type: quality_report
+    required: false
+    description: Quality/disagreement signals.
+    constraints: []
+  outputs:
+  - artifact_type: product_decision
+    required: true
+    description: Automated product decision.
+    constraints: []
+agent_contract:
+  planning_priority: primary
+  agent_notes: No manual review. If confidence is inadequate, return cannot_estimate
+    or trigger automated fallback sources.
+  preconditions: []
+  rejection_conditions: []
+  automated_escalation_triggers: []
+sources_tools:
+  free:
+  - custom rules
+  paid: []
+  optional: []
+production:
+  allowed_in_production: true
+  allowed_in_commercial_product: true
+  requires_human_review: false
+  can_fail_closed: true
+  notes: This component enforces final no-manual-review policy.
+commercialization:
+  implementation_strategy: reimplementation
+  license_status: internal policy
+  terms_status: reviewed
+  attribution_required: false
+  copyleft_or_sharealike_risk: none
+  paid_usage_required: false
+  notes: ''
+dependencies:
+  software: []
+  datasets: []
+  APIs: []
+  models: []
+  hardware: []
+cost:
+  money: free
+  compute: low
+  storage: low
+  latency: interactive
+accuracy:
+  reported_metrics: []
+  expected_error_modes: []
+  confidence_estimation: unknown
+geographic_coverage:
+  countries: []
+  regions: []
+  coverage_notes: ''
+implementation_notes:
+  suggested_language: Python
+  implementation_difficulty: unknown
+  steps: []
+  edge_cases: []
+integration:
+  compatible_with: []
+  alternatives: []
+  upstream_requirements: []
+  downstream_consumers: []
+runtime:
+  envelope_schema: component_runtime_result_v1
+  payload_schema: product_decision_v1
+  output_artifact_types:
+  - product_decision
+validation:
+  test_inputs: []
+  expected_outputs: []
+  evaluation_metrics: []
+  benchmark_sources: []
+references:
+  papers: []
+  documentation: []
+  repositories: []
+  datasets: []
+  websites: []
+tags:
+- product-decision
+- automation
+- fail-closed

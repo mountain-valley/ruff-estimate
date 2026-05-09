@@ -1,0 +1,101 @@
+id: source.building_footprints_microsoft_us
+name: Microsoft U.S. Building Footprints
+version: 0.1.0
+component_kind: source
+category: building_footprints
+status: candidate
+summary: Nationwide open fallback for building footprint polygons.
+role: Retrieve candidate building footprint polygons near a geocoded point or parcel.
+purpose: Retrieve candidate building footprint polygons near a geocoded point or parcel.
+artifact_contract:
+  inputs:
+  - artifact_type: building_search_bounds
+    required: true
+    description: Bounding box or polygon search area.
+    constraints:
+    - United States coverage
+  outputs:
+  - artifact_type: building_footprint_set
+    required: true
+    description: Candidate footprint polygons.
+    constraints: []
+agent_contract:
+  planning_priority: fallback
+  agent_notes: Good national fallback; local/county footprints may be more accurate.
+    Track ODbL obligations.
+  preconditions: []
+  rejection_conditions: []
+  automated_escalation_triggers: []
+sources_tools:
+  free:
+  - Microsoft USBuildingFootprints
+  paid: []
+  optional: []
+production:
+  allowed_in_production: unknown
+  allowed_in_commercial_product: unknown
+  requires_human_review: false
+  can_fail_closed: true
+  notes: ODbL implications for commercial derived databases must be reviewed.
+commercialization:
+  implementation_strategy: direct_dependency
+  license_status: ODbL
+  terms_status: review_required
+  attribution_required: true
+  copyleft_or_sharealike_risk: medium
+  paid_usage_required: false
+  notes: Use carefully in commercial product; consult counsel on ODbL database obligations.
+dependencies:
+  software:
+  - geopandas
+  - shapely
+  datasets:
+  - Microsoft USBuildingFootprints
+  APIs: []
+  models: []
+  hardware: []
+cost:
+  money: free
+  compute: medium
+  storage: high_if_local_index
+  latency: interactive_after_indexing
+accuracy:
+  reported_metrics: []
+  expected_error_modes: []
+  confidence_estimation: unknown
+geographic_coverage:
+  countries: []
+  regions: []
+  coverage_notes: ''
+implementation_notes:
+  suggested_language: Python
+  implementation_difficulty: unknown
+  steps: []
+  edge_cases: []
+integration:
+  compatible_with: []
+  alternatives: []
+  upstream_requirements: []
+  downstream_consumers: []
+runtime:
+  envelope_schema: component_runtime_result_v1
+  payload_schema: building_footprint_set_v1
+  output_artifact_types:
+  - building_footprint_set
+validation:
+  test_inputs: []
+  expected_outputs: []
+  evaluation_metrics: []
+  benchmark_sources: []
+references:
+  papers: []
+  documentation: []
+  repositories:
+  - https://github.com/microsoft/USBuildingFootprints
+  datasets: []
+  websites: []
+tags:
+- building-footprints
+- microsoft
+- source
+- fallback

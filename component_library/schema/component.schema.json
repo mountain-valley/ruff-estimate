@@ -1,0 +1,338 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.com/roof-estimator/schema/component.schema.json",
+  "title": "Roof Estimator Component",
+  "type": "object",
+  "required": [
+    "id",
+    "name",
+    "version",
+    "component_kind",
+    "category",
+    "status",
+    "role",
+    "artifact_contract",
+    "runtime",
+    "production",
+    "commercialization"
+  ],
+  "properties": {
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9_.-]+$"
+    },
+    "name": {
+      "type": "string"
+    },
+    "version": {
+      "type": "string"
+    },
+    "component_kind": {
+      "type": "string",
+      "enum": [
+        "source",
+        "transformation",
+        "estimator",
+        "quality_assessor",
+        "selector",
+        "fusion",
+        "product_decision",
+        "development_only"
+      ]
+    },
+    "category": {
+      "type": "string"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "proposed",
+        "candidate",
+        "validated",
+        "deprecated",
+        "blocked"
+      ]
+    },
+    "summary": {
+      "type": "string"
+    },
+    "role": {
+      "type": "string"
+    },
+    "purpose": {
+      "type": "string"
+    },
+    "artifact_contract": {
+      "type": "object",
+      "required": [
+        "inputs",
+        "outputs"
+      ],
+      "properties": {
+        "inputs": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/artifactRef"
+          }
+        },
+        "outputs": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/artifactRef"
+          }
+        }
+      }
+    },
+    "agent_contract": {
+      "type": "object",
+      "properties": {
+        "planning_priority": {
+          "type": "string",
+          "enum": [
+            "primary",
+            "fallback",
+            "benchmark",
+            "optional",
+            "research_reference",
+            "development_only"
+          ]
+        },
+        "agent_notes": {
+          "type": "string"
+        },
+        "preconditions": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "rejection_conditions": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "automated_escalation_triggers": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "sources_tools": {
+      "type": "object",
+      "properties": {
+        "free": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "paid": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "optional": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "production": {
+      "type": "object",
+      "required": [
+        "allowed_in_production",
+        "allowed_in_commercial_product",
+        "requires_human_review"
+      ],
+      "properties": {
+        "allowed_in_production": {
+          "type": [
+            "boolean",
+            "string"
+          ],
+          "enum": [
+            true,
+            false,
+            "unknown"
+          ]
+        },
+        "allowed_in_commercial_product": {
+          "type": [
+            "boolean",
+            "string"
+          ],
+          "enum": [
+            true,
+            false,
+            "unknown"
+          ]
+        },
+        "requires_human_review": {
+          "const": false
+        },
+        "can_fail_closed": {
+          "type": [
+            "boolean",
+            "string"
+          ],
+          "enum": [
+            true,
+            false,
+            "unknown"
+          ]
+        },
+        "notes": {
+          "type": "string"
+        }
+      }
+    },
+    "commercialization": {
+      "type": "object",
+      "properties": {
+        "implementation_strategy": {
+          "type": "string",
+          "enum": [
+            "direct_dependency",
+            "api_call",
+            "reimplementation",
+            "reference_only",
+            "benchmark_only",
+            "blocked",
+            "unknown"
+          ]
+        },
+        "license_status": {
+          "type": "string"
+        },
+        "terms_status": {
+          "type": "string",
+          "enum": [
+            "reviewed",
+            "review_required",
+            "blocked",
+            "unknown"
+          ]
+        },
+        "attribution_required": {
+          "type": [
+            "boolean",
+            "string"
+          ],
+          "enum": [
+            true,
+            false,
+            "unknown"
+          ]
+        },
+        "copyleft_or_sharealike_risk": {
+          "type": "string",
+          "enum": [
+            "none",
+            "low",
+            "medium",
+            "high",
+            "unknown"
+          ]
+        },
+        "paid_usage_required": {
+          "type": [
+            "boolean",
+            "string"
+          ],
+          "enum": [
+            true,
+            false,
+            "unknown"
+          ]
+        },
+        "notes": {
+          "type": "string"
+        }
+      }
+    },
+    "dependencies": {
+      "type": "object"
+    },
+    "cost": {
+      "type": "object"
+    },
+    "accuracy": {
+      "type": "object"
+    },
+    "geographic_coverage": {
+      "type": "object"
+    },
+    "implementation_notes": {
+      "type": "object"
+    },
+    "integration": {
+      "type": "object"
+    },
+    "runtime": {
+      "type": "object",
+      "required": [
+        "envelope_schema",
+        "payload_schema",
+        "output_artifact_types"
+      ],
+      "properties": {
+        "envelope_schema": {
+          "type": "string"
+        },
+        "payload_schema": {
+          "type": "string"
+        },
+        "output_artifact_types": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "validation": {
+      "type": "object"
+    },
+    "references": {
+      "type": "object"
+    },
+    "tags": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    }
+  },
+  "$defs": {
+    "artifactRef": {
+      "type": "object",
+      "required": [
+        "artifact_type",
+        "required"
+      ],
+      "properties": {
+        "artifact_type": {
+          "type": "string"
+        },
+        "required": {
+          "type": "boolean"
+        },
+        "description": {
+          "type": "string"
+        },
+        "constraints": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  }
+}

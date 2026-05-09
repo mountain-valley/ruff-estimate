@@ -1,0 +1,111 @@
+id: selector.lidar_source_selector
+name: LiDAR Source Selector
+version: 0.1.0
+component_kind: selector
+category: source_selection
+status: candidate
+summary: Select among multiple LiDAR source components under product, cost, license,
+  and quality constraints.
+role: Rank and choose LiDAR providers without merging the providers into one component.
+purpose: Rank and choose LiDAR providers without merging the providers into one component.
+artifact_contract:
+  inputs:
+  - artifact_type: geocoded_point
+    required: true
+    description: Property location.
+    constraints: []
+  - artifact_type: selected_building
+    required: true
+    description: Target building.
+    constraints: []
+  outputs:
+  - artifact_type: selected_component_plan
+    required: true
+    description: Selected LiDAR source plan and source rankings.
+    constraints: []
+agent_contract:
+  planning_priority: primary
+  agent_notes: Selects components; does not fetch LiDAR itself. Keep each API as a
+    separate source component.
+  preconditions: []
+  rejection_conditions: []
+  automated_escalation_triggers: []
+sources_tools:
+  free: []
+  paid: []
+  optional: []
+production:
+  allowed_in_production: true
+  allowed_in_commercial_product: true
+  requires_human_review: false
+  can_fail_closed: true
+  notes: Selector may block sources whose terms are unresolved.
+commercialization:
+  implementation_strategy: reimplementation
+  license_status: internal logic
+  terms_status: reviewed
+  attribution_required: false
+  copyleft_or_sharealike_risk: none
+  paid_usage_required: false
+  notes: Policy-driven component.
+dependencies:
+  software: []
+  datasets: []
+  APIs: []
+  models: []
+  hardware: []
+cost:
+  money: free
+  compute: low
+  storage: low
+  latency: interactive
+accuracy:
+  reported_metrics: []
+  expected_error_modes: []
+  confidence_estimation: unknown
+geographic_coverage:
+  countries: []
+  regions: []
+  coverage_notes: ''
+implementation_notes:
+  suggested_language: Python
+  implementation_difficulty: low
+  steps:
+  - Evaluate coverage metadata
+  - Filter by production/commercial policy
+  - Rank by quality, freshness, cost, and availability
+  - Return selected components
+  edge_cases:
+  - All sources blocked
+  - No coverage
+  - Terms not reviewed
+integration:
+  compatible_with:
+  - source.lidar_usgs_3dep_ept
+  - source.lidar_opentopography_api
+  alternatives: []
+  upstream_requirements:
+  - source.geocode_census
+  downstream_consumers:
+  - source.lidar_usgs_3dep_ept
+  - source.lidar_opentopography_api
+runtime:
+  envelope_schema: component_runtime_result_v1
+  payload_schema: selected_component_plan_v1
+  output_artifact_types:
+  - selected_component_plan
+validation:
+  test_inputs: []
+  expected_outputs: []
+  evaluation_metrics: []
+  benchmark_sources: []
+references:
+  papers: []
+  documentation: []
+  repositories: []
+  datasets: []
+  websites: []
+tags:
+- selector
+- lidar
+- source-selection

@@ -1,0 +1,99 @@
+id: quality.lidar_quality_assessor
+name: LiDAR Quality Assessor
+version: 0.1.0
+component_kind: quality_assessor
+category: quality
+status: candidate
+summary: Assess whether LiDAR is suitable for automated roof measurement.
+role: Score point density, date, vegetation contamination, CRS confidence, and fit
+  suitability.
+purpose: Score point density, date, vegetation contamination, CRS confidence, and
+  fit suitability.
+artifact_contract:
+  inputs:
+  - artifact_type: lidar_point_cloud
+    required: true
+    description: Cropped LiDAR artifact.
+    constraints: []
+  outputs:
+  - artifact_type: quality_report
+    required: true
+    description: Quality score and reason codes.
+    constraints: []
+agent_contract:
+  planning_priority: primary
+  agent_notes: Low quality should trigger automated fallback or cannot-estimate, not
+    manual review.
+  preconditions: []
+  rejection_conditions: []
+  automated_escalation_triggers: []
+sources_tools:
+  free:
+  - NumPy
+  - PDAL
+  - laspy
+  paid: []
+  optional: []
+production:
+  allowed_in_production: true
+  allowed_in_commercial_product: true
+  requires_human_review: false
+  can_fail_closed: true
+  notes: ''
+commercialization:
+  implementation_strategy: reimplementation
+  license_status: internal logic
+  terms_status: reviewed
+  attribution_required: false
+  copyleft_or_sharealike_risk: none
+  paid_usage_required: false
+  notes: ''
+dependencies:
+  software: []
+  datasets: []
+  APIs: []
+  models: []
+  hardware: []
+cost:
+  money: free
+  compute: low
+  storage: low
+  latency: interactive
+accuracy:
+  reported_metrics: []
+  expected_error_modes: []
+  confidence_estimation: unknown
+geographic_coverage:
+  countries: []
+  regions: []
+  coverage_notes: ''
+implementation_notes:
+  suggested_language: Python
+  implementation_difficulty: unknown
+  steps: []
+  edge_cases: []
+integration:
+  compatible_with: []
+  alternatives: []
+  upstream_requirements: []
+  downstream_consumers: []
+runtime:
+  envelope_schema: component_runtime_result_v1
+  payload_schema: quality_report_v1
+  output_artifact_types:
+  - quality_report
+validation:
+  test_inputs: []
+  expected_outputs: []
+  evaluation_metrics: []
+  benchmark_sources: []
+references:
+  papers: []
+  documentation: []
+  repositories: []
+  datasets: []
+  websites: []
+tags:
+- quality
+- lidar
+- gate

@@ -1,0 +1,330 @@
+{
+  "version": "0.3.0",
+  "created": "2026-05-09",
+  "description": "Compact agent-facing component registry generated from canonical component YAML files.",
+  "components": [
+    {
+      "id": "source.geocode_census",
+      "name": "U.S. Census Geocoder",
+      "component_kind": "source",
+      "category": "geocoding",
+      "role": "Convert a normalized U.S. address into a geocoded point and match metadata.",
+      "inputs": [
+        "normalized_address"
+      ],
+      "outputs": [
+        "geocoded_point"
+      ],
+      "planning_priority": "primary",
+      "production_allowed": true,
+      "commercial_allowed": "unknown",
+      "requires_human_review": false,
+      "payload_schema": "geocoded_point_v1",
+      "free_sources_tools": [
+        "Census Geocoder REST API"
+      ],
+      "paid_sources_tools": [],
+      "agent_notes": "Good free default geocoder. Cross-check if rooftop-level precision matters."
+    },
+    {
+      "id": "source.lidar_usgs_3dep_ept",
+      "name": "USGS 3DEP EPT LiDAR Access",
+      "component_kind": "source",
+      "category": "elevation_lidar",
+      "role": "Retrieve cropped point-cloud data around a selected building for roof-plane fitting.",
+      "inputs": [
+        "selected_building",
+        "building_search_bounds"
+      ],
+      "outputs": [
+        "lidar_point_cloud"
+      ],
+      "planning_priority": "primary",
+      "production_allowed": true,
+      "commercial_allowed": "unknown",
+      "requires_human_review": false,
+      "payload_schema": "lidar_point_cloud_v1",
+      "free_sources_tools": [
+        "USGS 3DEP",
+        "AWS Open Data EPT",
+        "PDAL readers.ept"
+      ],
+      "paid_sources_tools": [],
+      "agent_notes": "Prefer EPT for small spatial queries. Log point density, CRS, acquisition date, and source project."
+    },
+    {
+      "id": "source.lidar_opentopography_api",
+      "name": "OpenTopography LiDAR API",
+      "component_kind": "source",
+      "category": "elevation_lidar",
+      "role": "Alternative LiDAR/topographic source for areas indexed by OpenTopography.",
+      "inputs": [
+        "building_search_bounds",
+        "selected_building"
+      ],
+      "outputs": [
+        "lidar_point_cloud"
+      ],
+      "planning_priority": "fallback",
+      "production_allowed": "unknown",
+      "commercial_allowed": "unknown",
+      "requires_human_review": false,
+      "payload_schema": "lidar_point_cloud_v1",
+      "free_sources_tools": [
+        "OpenTopography API"
+      ],
+      "paid_sources_tools": [],
+      "agent_notes": "Keep separate from USGS 3DEP. Coverage, license, and API behavior are dataset-dependent."
+    },
+    {
+      "id": "source.naip_imagery",
+      "name": "NAIP Aerial Imagery",
+      "component_kind": "source",
+      "category": "imagery",
+      "role": "Retrieve georeferenced overhead imagery around the selected building.",
+      "inputs": [
+        "building_search_bounds"
+      ],
+      "outputs": [
+        "orthophoto_image_chip"
+      ],
+      "planning_priority": "primary",
+      "production_allowed": "unknown",
+      "commercial_allowed": "unknown",
+      "requires_human_review": false,
+      "payload_schema": "orthophoto_image_chip_v1",
+      "free_sources_tools": [
+        "USDA/NAIP",
+        "USGS NAIP ImageServer",
+        "Microsoft Planetary Computer NAIP"
+      ],
+      "paid_sources_tools": [],
+      "agent_notes": "Use for segmentation, tree/occlusion signals, and overlays. Do not infer pitch from NAIP alone unless paired with additional methods."
+    },
+    {
+      "id": "source.building_footprints_microsoft_us",
+      "name": "Microsoft U.S. Building Footprints",
+      "component_kind": "source",
+      "category": "building_footprints",
+      "role": "Retrieve candidate building footprint polygons near a geocoded point or parcel.",
+      "inputs": [
+        "building_search_bounds"
+      ],
+      "outputs": [
+        "building_footprint_set"
+      ],
+      "planning_priority": "fallback",
+      "production_allowed": "unknown",
+      "commercial_allowed": "unknown",
+      "requires_human_review": false,
+      "payload_schema": "building_footprint_set_v1",
+      "free_sources_tools": [
+        "Microsoft USBuildingFootprints"
+      ],
+      "paid_sources_tools": [],
+      "agent_notes": "Good national fallback; local/county footprints may be more accurate. Track ODbL obligations."
+    },
+    {
+      "id": "transform.projected_crs_geometry",
+      "name": "Projected CRS Geometry Operations",
+      "component_kind": "transformation",
+      "category": "geometry",
+      "role": "Convert geometries into a suitable projected CRS and compute stable geometric features.",
+      "inputs": [
+        "selected_building"
+      ],
+      "outputs": [
+        "selected_building"
+      ],
+      "planning_priority": "primary",
+      "production_allowed": true,
+      "commercial_allowed": true,
+      "requires_human_review": false,
+      "payload_schema": "selected_building_v1",
+      "free_sources_tools": [
+        "GeoPandas",
+        "pyproj",
+        "Shapely"
+      ],
+      "paid_sources_tools": [],
+      "agent_notes": "Never compute roof area from coordinates in degrees. Local UTM is usually acceptable for one property."
+    },
+    {
+      "id": "selector.lidar_source_selector",
+      "name": "LiDAR Source Selector",
+      "component_kind": "selector",
+      "category": "source_selection",
+      "role": "Rank and choose LiDAR providers without merging the providers into one component.",
+      "inputs": [
+        "geocoded_point",
+        "selected_building"
+      ],
+      "outputs": [
+        "selected_component_plan"
+      ],
+      "planning_priority": "primary",
+      "production_allowed": true,
+      "commercial_allowed": true,
+      "requires_human_review": false,
+      "payload_schema": "selected_component_plan_v1",
+      "free_sources_tools": [],
+      "paid_sources_tools": [],
+      "agent_notes": "Selects components; does not fetch LiDAR itself. Keep each API as a separate source component."
+    },
+    {
+      "id": "estimator.roof_plane_fit_lidar",
+      "name": "LiDAR Roof-Plane Area Estimator",
+      "component_kind": "estimator",
+      "category": "roof_area",
+      "role": "Produce a quantitative roof-area estimate from a selected building and LiDAR point cloud.",
+      "inputs": [
+        "lidar_point_cloud",
+        "selected_building"
+      ],
+      "outputs": [
+        "roof_area_estimate"
+      ],
+      "planning_priority": "primary",
+      "production_allowed": true,
+      "commercial_allowed": true,
+      "requires_human_review": false,
+      "payload_schema": "roof_area_estimate_v1",
+      "free_sources_tools": [
+        "PDAL",
+        "laspy",
+        "NumPy",
+        "scikit-learn RANSAC"
+      ],
+      "paid_sources_tools": [],
+      "agent_notes": "Estimator component: returns area_ft2 and uncertainty. Reject if point density/residuals fail quality gates."
+    },
+    {
+      "id": "estimator.footprint_pitch_area",
+      "name": "Footprint \u00d7 Pitch Area Estimator",
+      "component_kind": "estimator",
+      "category": "roof_area",
+      "role": "Produce an approximate roof surface area estimate when detailed 3D geometry is unavailable.",
+      "inputs": [
+        "selected_building",
+        "pitch_estimate"
+      ],
+      "outputs": [
+        "roof_area_estimate"
+      ],
+      "planning_priority": "fallback",
+      "production_allowed": true,
+      "commercial_allowed": true,
+      "requires_human_review": false,
+      "payload_schema": "roof_area_estimate_v1",
+      "free_sources_tools": [
+        "GeoPandas",
+        "Shapely",
+        "simple math"
+      ],
+      "paid_sources_tools": [],
+      "agent_notes": "Keep uncertainty wide unless pitch is measured. Useful sanity-check baseline even when better estimators exist."
+    },
+    {
+      "id": "quality.lidar_quality_assessor",
+      "name": "LiDAR Quality Assessor",
+      "component_kind": "quality_assessor",
+      "category": "quality",
+      "role": "Score point density, date, vegetation contamination, CRS confidence, and fit suitability.",
+      "inputs": [
+        "lidar_point_cloud"
+      ],
+      "outputs": [
+        "quality_report"
+      ],
+      "planning_priority": "primary",
+      "production_allowed": true,
+      "commercial_allowed": true,
+      "requires_human_review": false,
+      "payload_schema": "quality_report_v1",
+      "free_sources_tools": [
+        "NumPy",
+        "PDAL",
+        "laspy"
+      ],
+      "paid_sources_tools": [],
+      "agent_notes": "Low quality should trigger automated fallback or cannot-estimate, not manual review."
+    },
+    {
+      "id": "fusion.roof_area_moe",
+      "name": "Roof Area Mixture-of-Experts Fusion",
+      "component_kind": "fusion",
+      "category": "model_combination",
+      "role": "Fuse independent area estimates or choose the most reliable estimator under automated rules.",
+      "inputs": [
+        "roof_area_estimate",
+        "quality_report"
+      ],
+      "outputs": [
+        "fused_roof_area_estimate"
+      ],
+      "planning_priority": "primary",
+      "production_allowed": true,
+      "commercial_allowed": true,
+      "requires_human_review": false,
+      "payload_schema": "roof_area_estimate_v1",
+      "free_sources_tools": [
+        "scikit-learn optional",
+        "custom rules"
+      ],
+      "paid_sources_tools": [],
+      "agent_notes": "Weighted averaging can be worse than selecting the best expert. Start rule-based; calibrate only with ground truth."
+    },
+    {
+      "id": "product_decision.automated_return_policy",
+      "name": "Automated Return / Cannot-Estimate Policy",
+      "component_kind": "product_decision",
+      "category": "product_decision",
+      "role": "Replace manual review with fully automated product decisions.",
+      "inputs": [
+        "fused_roof_area_estimate",
+        "quality_report"
+      ],
+      "outputs": [
+        "product_decision"
+      ],
+      "planning_priority": "primary",
+      "production_allowed": true,
+      "commercial_allowed": true,
+      "requires_human_review": false,
+      "payload_schema": "product_decision_v1",
+      "free_sources_tools": [
+        "custom rules"
+      ],
+      "paid_sources_tools": [],
+      "agent_notes": "No manual review. If confidence is inadequate, return cannot_estimate or trigger automated fallback sources."
+    },
+    {
+      "id": "dev.manual_labeling_workbench",
+      "name": "Development-Only Manual Labeling Workbench",
+      "component_kind": "development_only",
+      "category": "development_only",
+      "role": "Support dataset creation, debugging, and validation during development.",
+      "inputs": [
+        "orthophoto_image_chip",
+        "lidar_point_cloud"
+      ],
+      "outputs": [
+        "quality_report"
+      ],
+      "planning_priority": "development_only",
+      "production_allowed": false,
+      "commercial_allowed": false,
+      "requires_human_review": false,
+      "payload_schema": "development_label_v1",
+      "free_sources_tools": [
+        "QGIS",
+        "Leaflet",
+        "Jupyter"
+      ],
+      "paid_sources_tools": [
+        "Mapbox/Google basemaps optional"
+      ],
+      "agent_notes": "Never include in production pipeline. Useful for labels, QA, and failure analysis."
+    }
+  ]
+}

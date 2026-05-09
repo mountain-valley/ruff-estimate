@@ -1,0 +1,133 @@
+id: source.lidar_usgs_3dep_ept
+name: USGS 3DEP EPT LiDAR Access
+version: 0.1.0
+component_kind: source
+category: elevation_lidar
+status: candidate
+summary: Fetch public USGS 3DEP LiDAR point-cloud data through EPT-compatible sources.
+role: Retrieve cropped point-cloud data around a selected building for roof-plane
+  fitting.
+purpose: Retrieve cropped point-cloud data around a selected building for roof-plane
+  fitting.
+artifact_contract:
+  inputs:
+  - artifact_type: selected_building
+    required: true
+    description: Selected building footprint and CRS.
+    constraints:
+    - Must have reliable geometry
+  - artifact_type: building_search_bounds
+    required: false
+    description: Buffered query bounds.
+    constraints: []
+  outputs:
+  - artifact_type: lidar_point_cloud
+    required: true
+    description: Cropped LAS/LAZ or point-array artifact.
+    constraints: []
+agent_contract:
+  planning_priority: primary
+  agent_notes: Prefer EPT for small spatial queries. Log point density, CRS, acquisition
+    date, and source project.
+  preconditions: []
+  rejection_conditions: []
+  automated_escalation_triggers: []
+sources_tools:
+  free:
+  - USGS 3DEP
+  - AWS Open Data EPT
+  - PDAL readers.ept
+  paid: []
+  optional: []
+production:
+  allowed_in_production: true
+  allowed_in_commercial_product: unknown
+  requires_human_review: false
+  can_fail_closed: true
+  notes: Terms, attribution, and requester-pays implications need review.
+commercialization:
+  implementation_strategy: api_call
+  license_status: likely public/open data, project-dependent
+  terms_status: review_required
+  attribution_required: unknown
+  copyleft_or_sharealike_risk: low
+  paid_usage_required: false
+  notes: Public-data status does not remove need to review AWS/requester-pays and
+    dataset terms.
+dependencies:
+  software:
+  - PDAL
+  - laspy
+  - pyproj
+  datasets:
+  - USGS 3DEP LiDAR
+  APIs:
+  - EPT endpoint or index
+  models: []
+  hardware: []
+cost:
+  money: free_or_storage_transfer_costs
+  compute: medium
+  storage: medium
+  latency: batch_or_interactive
+accuracy:
+  reported_metrics: []
+  expected_error_modes:
+  - Sparse point cloud
+  - Tree canopy
+  - Stale acquisition date
+  - Wrong CRS
+  confidence_estimation: empirical
+geographic_coverage:
+  countries:
+  - United States
+  regions: []
+  coverage_notes: Coverage, density, and dates vary.
+implementation_notes:
+  suggested_language: Python
+  implementation_difficulty: medium
+  steps:
+  - Query EPT source
+  - Crop to buffered building geometry
+  - Normalize CRS
+  - Emit point-density and metadata
+  edge_cases:
+  - No coverage
+  - Missing CRS
+  - Multiple nearby buildings
+  - Tree-covered roofs
+integration:
+  compatible_with:
+  - estimator.roof_plane_fit_lidar
+  - quality.lidar_quality_assessor
+  alternatives:
+  - source.lidar_opentopography_api
+  upstream_requirements:
+  - selector.lidar_source_selector
+  downstream_consumers:
+  - estimator.roof_plane_fit_lidar
+runtime:
+  envelope_schema: component_runtime_result_v1
+  payload_schema: lidar_point_cloud_v1
+  output_artifact_types:
+  - lidar_point_cloud
+validation:
+  test_inputs: []
+  expected_outputs: []
+  evaluation_metrics: []
+  benchmark_sources: []
+references:
+  papers: []
+  documentation:
+  - https://pdal.io/en/2.9.0/stages/readers.ept.html
+  repositories: []
+  datasets:
+  - https://registry.opendata.aws/usgs-lidar/
+  websites:
+  - https://www.usgs.gov/3d-elevation-program
+tags:
+- lidar
+- 3dep
+- ept
+- source
+- us

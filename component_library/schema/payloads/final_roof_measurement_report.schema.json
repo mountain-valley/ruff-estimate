@@ -1,0 +1,50 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Final Roof Measurement Report Payload",
+  "type": "object",
+  "required": [
+    "address",
+    "area_ft2",
+    "confidence_grade",
+    "sources_used",
+    "warnings"
+  ],
+  "properties": {
+    "address": {
+      "type": "string"
+    },
+    "area_ft2": {
+      "type": "number"
+    },
+    "area_m2": {
+      "type": "number"
+    },
+    "roofing_squares": {
+      "type": "number"
+    },
+    "confidence_grade": {
+      "type": "string"
+    },
+    "confidence_interval_ft2": {
+      "type": "array",
+      "items": {
+        "type": "number"
+      }
+    },
+    "sources_used": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "warnings": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "provenance": {
+      "type": "object"
+    }
+  }
+}

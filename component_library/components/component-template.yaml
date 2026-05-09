@@ -1,0 +1,105 @@
+id:
+name:
+version: 0.1.0
+component_kind: source # source | transformation | estimator | quality_assessor | selector | fusion | product_decision | development_only
+category:
+status: proposed
+
+summary:
+role:
+purpose:
+
+artifact_contract:
+  inputs:
+    - artifact_type:
+      required: true
+      description:
+      constraints: []
+  outputs:
+    - artifact_type:
+      required: true
+      description:
+      constraints: []
+
+agent_contract:
+  planning_priority: optional # primary | fallback | benchmark | optional | research_reference | development_only
+  agent_notes:
+  preconditions: []
+  rejection_conditions: []
+  automated_escalation_triggers: []
+
+sources_tools:
+  free: []
+  paid: []
+  optional: []
+
+production:
+  allowed_in_production: unknown
+  allowed_in_commercial_product: unknown
+  requires_human_review: false
+  can_fail_closed: true
+  notes:
+
+commercialization:
+  implementation_strategy: unknown # direct_dependency | api_call | reimplementation | reference_only | benchmark_only | blocked | unknown
+  license_status: unknown
+  terms_status: review_required # reviewed | review_required | blocked | unknown
+  attribution_required: unknown
+  copyleft_or_sharealike_risk: unknown # none | low | medium | high | unknown
+  paid_usage_required: unknown
+  notes:
+
+dependencies:
+  software: []
+  datasets: []
+  APIs: []
+  models: []
+  hardware: []
+
+cost:
+  money: unknown
+  compute: unknown
+  storage: unknown
+  latency: unknown
+
+accuracy:
+  reported_metrics: []
+  expected_error_modes: []
+  confidence_estimation: unknown
+
+geographic_coverage:
+  countries: []
+  regions: []
+  coverage_notes:
+
+implementation_notes:
+  suggested_language:
+  implementation_difficulty: unknown
+  steps: []
+  edge_cases: []
+
+integration:
+  compatible_with: []
+  alternatives: []
+  upstream_requirements: []
+  downstream_consumers: []
+
+runtime:
+  envelope_schema: component_runtime_result_v1
+  payload_schema:
+  output_artifact_types: []
+
+validation:
+  test_inputs: []
+  expected_outputs: []
+  evaluation_metrics: []
+  benchmark_sources: []
+
+references:
+  papers: []
+  documentation: []
+  repositories: []
+  datasets: []
+  websites: []
+
+tags: []

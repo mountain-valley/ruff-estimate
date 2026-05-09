@@ -1,0 +1,60 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.com/roof-estimator/schema/pipeline.schema.json",
+  "title": "Roof Estimator Pipeline",
+  "type": "object",
+  "required": [
+    "id",
+    "name",
+    "production_allowed",
+    "inputs",
+    "outputs",
+    "components",
+    "graph",
+    "automated_decision_policy"
+  ],
+  "properties": {
+    "id": {
+      "type": "string"
+    },
+    "name": {
+      "type": "string"
+    },
+    "version": {
+      "type": "string"
+    },
+    "production_allowed": {
+      "type": "boolean"
+    },
+    "manual_review_allowed": {
+      "const": false
+    },
+    "inputs": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "outputs": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "components": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "graph": {
+      "type": "array"
+    },
+    "fallbacks": {
+      "type": "array"
+    },
+    "automated_decision_policy": {
+      "type": "object"
+    }
+  }
+}

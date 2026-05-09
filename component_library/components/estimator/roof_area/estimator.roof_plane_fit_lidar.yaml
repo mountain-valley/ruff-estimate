@@ -1,0 +1,135 @@
+id: estimator.roof_plane_fit_lidar
+name: LiDAR Roof-Plane Area Estimator
+version: 0.1.0
+component_kind: estimator
+category: roof_area
+status: candidate
+summary: Fit planar roof facets from cropped LiDAR and estimate 3D roof surface area.
+role: Produce a quantitative roof-area estimate from a selected building and LiDAR
+  point cloud.
+purpose: Produce a quantitative roof-area estimate from a selected building and LiDAR
+  point cloud.
+artifact_contract:
+  inputs:
+  - artifact_type: lidar_point_cloud
+    required: true
+    description: Cropped point cloud.
+    constraints:
+    - Sufficient roof point density
+  - artifact_type: selected_building
+    required: true
+    description: Projected building/roof footprint.
+    constraints:
+    - Projected CRS
+  outputs:
+  - artifact_type: roof_area_estimate
+    required: true
+    description: Roof area estimate and uncertainty.
+    constraints: []
+agent_contract:
+  planning_priority: primary
+  agent_notes: 'Estimator component: returns area_ft2 and uncertainty. Reject if point
+    density/residuals fail quality gates.'
+  preconditions: []
+  rejection_conditions: []
+  automated_escalation_triggers: []
+sources_tools:
+  free:
+  - PDAL
+  - laspy
+  - NumPy
+  - scikit-learn RANSAC
+  paid: []
+  optional: []
+production:
+  allowed_in_production: true
+  allowed_in_commercial_product: true
+  requires_human_review: false
+  can_fail_closed: true
+  notes: Implementation should fail closed on poor quality rather than returning a
+    confident bad estimate.
+commercialization:
+  implementation_strategy: reimplementation
+  license_status: internal algorithm using permissive dependencies preferred
+  terms_status: review_required
+  attribution_required: unknown
+  copyleft_or_sharealike_risk: low
+  paid_usage_required: false
+  notes: Avoid copying GPL/research code; implement from general algorithms or licensed
+    sources.
+dependencies:
+  software:
+  - numpy
+  - scikit-learn
+  - shapely
+  - geopandas
+  - laspy
+  datasets: []
+  APIs: []
+  models: []
+  hardware: []
+cost:
+  money: free
+  compute: medium
+  storage: medium
+  latency: batch_or_interactive
+accuracy:
+  reported_metrics: []
+  expected_error_modes:
+  - Low point density
+  - Tree occlusion
+  - Facet polygonization errors
+  - Stale LiDAR
+  confidence_estimation: empirical
+geographic_coverage:
+  countries: []
+  regions: []
+  coverage_notes: ''
+implementation_notes:
+  suggested_language: Python
+  implementation_difficulty: high
+  steps:
+  - Filter points to roof candidate set
+  - Fit planes with RANSAC/region growing
+  - Clip facets to roof footprint
+  - Compute each facet surface area
+  - Estimate uncertainty from residuals and source quality
+  edge_cases:
+  - Flat roofs
+  - Dormers
+  - Complex roofs
+  - Nearby trees
+integration:
+  compatible_with:
+  - source.lidar_usgs_3dep_ept
+  - source.lidar_opentopography_api
+  - quality.lidar_quality_assessor
+  alternatives:
+  - estimator.footprint_pitch_area
+  upstream_requirements:
+  - source lidar component
+  - transform.projected_crs_geometry
+  downstream_consumers:
+  - fusion.roof_area_moe
+  - product_decision.automated_return_policy
+runtime:
+  envelope_schema: component_runtime_result_v1
+  payload_schema: roof_area_estimate_v1
+  output_artifact_types:
+  - roof_area_estimate
+validation:
+  test_inputs: []
+  expected_outputs: []
+  evaluation_metrics: []
+  benchmark_sources: []
+references:
+  papers: []
+  documentation: []
+  repositories: []
+  datasets: []
+  websites: []
+tags:
+- estimator
+- lidar
+- roof-area
+- planes

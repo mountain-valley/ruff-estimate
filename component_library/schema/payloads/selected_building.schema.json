@@ -1,0 +1,33 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Selected Building Payload",
+  "type": "object",
+  "required": [
+    "selected_geometry",
+    "crs",
+    "building_match_confidence"
+  ],
+  "properties": {
+    "selected_geometry": {
+      "type": "object"
+    },
+    "crs": {
+      "type": "string"
+    },
+    "building_match_confidence": {
+      "type": "number"
+    },
+    "included_auxiliary_structures": {
+      "type": "array"
+    },
+    "excluded_structures": {
+      "type": "array"
+    },
+    "selection_reason_codes": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    }
+  }
+}
