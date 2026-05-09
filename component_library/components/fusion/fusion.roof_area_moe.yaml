@@ -1,15 +1,15 @@
 id: fusion.roof_area_moe
 name: Roof Area Mixture-of-Experts Fusion
-version: 0.1.0
+version: 0.4.0-draft-integrated
 component_kind: fusion
 category: model_combination
 status: candidate
-summary: Combine multiple roof-area estimates using source quality, uncertainty, and
-  disagreement.
+summary: Combine multiple roof-area estimates using data quality, uncertainty, and
+  cross-model agreement.
 role: Fuse independent area estimates or choose the most reliable estimator under
   automated rules.
-purpose: Fuse independent area estimates or choose the most reliable estimator under
-  automated rules.
+purpose: Combine multiple roof-area estimates using data quality, uncertainty, and
+  cross-model agreement.
 artifact_contract:
   inputs:
   - artifact_type: roof_area_estimate
@@ -28,15 +28,22 @@ artifact_contract:
     constraints: []
 agent_contract:
   planning_priority: primary
-  agent_notes: Weighted averaging can be worse than selecting the best expert. Start
+  agent_notes: 'Weighted averaging can be worse than selecting the best expert. Start
     rule-based; calibrate only with ground truth.
+
+    Start rule-based; later train/calibrate weights using validation roof reports
+    or manual measurements.'
   preconditions: []
-  rejection_conditions: []
+  rejection_conditions:
+  - Needs ground truth for honest calibration
+  - Weighted averaging can be worse than selecting a single high-quality estimator
   automated_escalation_triggers: []
 sources_tools:
   free:
   - scikit-learn optional
   - custom rules
+  - scikit-learn
+  - xgboost/lightgbm optional
   paid: []
   optional: []
 production:
@@ -66,7 +73,9 @@ cost:
   latency: interactive
 accuracy:
   reported_metrics: []
-  expected_error_modes: []
+  expected_error_modes:
+  - Needs ground truth for honest calibration
+  - Weighted averaging can be worse than selecting a single high-quality estimator
   confidence_estimation: unknown
 geographic_coverage:
   countries: []
@@ -94,7 +103,8 @@ validation:
   benchmark_sources: []
 references:
   papers: []
-  documentation: []
+  documentation:
+  - 'scikit-learn calibration guide: https://scikit-learn.org/stable/modules/calibration.html'
   repositories: []
   datasets: []
   websites: []
@@ -102,3 +112,27 @@ tags:
 - fusion
 - mixture-of-experts
 - area
+- model_combination
+- draft-import
+draft_import:
+  source_file: components(1).json
+  original_id: quality_gate_moe
+  original_category: model_combination
+  original_inputs:
+  - expert_estimates
+  - expert_uncertainties
+  - source_quality_features
+  - building_match_features
+  - disagreement_features
+  original_outputs:
+  - final_area_estimate
+  - confidence_score
+  - method_weights
+  - manual_review_flag
+  - warnings
+  original_limits_caveats:
+  - Needs ground truth for honest calibration
+  - Weighted averaging can be worse than selecting a single high-quality estimator
+  original_links:
+  - label: scikit-learn calibration guide
+    url: https://scikit-learn.org/stable/modules/calibration.html

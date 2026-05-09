@@ -1,0 +1,133 @@
+id: source.county_arcgis_discovery
+name: County/city ArcGIS REST service discovery
+version: 0.3.0-imported-draft
+component_kind: source
+category: data_discovery
+status: candidate
+summary: Find public parcel, address point, building footprint, permit, imagery, and
+  zoning layers exposed by local GIS servers.
+role: Find public parcel, address point, building footprint, permit, imagery, and
+  zoning layers exposed by local GIS servers.
+purpose: Find public parcel, address point, building footprint, permit, imagery, and
+  zoning layers exposed by local GIS servers.
+artifact_contract:
+  inputs:
+  - artifact_type: geocoded_point
+    required: true
+    description: 'Canonicalized input artifact derived from draft inputs: [''county_name'',
+      ''state'', ''jurisdiction URLs'', ''search engine results'', ''ArcGIS REST service
+      catalog URL'']'
+    constraints: []
+  outputs:
+  - artifact_type: source_catalog
+    required: true
+    description: 'Canonicalized output artifact derived from draft outputs: [''candidate_service_urls'',
+      ''layer_ids'', ''layer_names'', ''field_schema'', ''query_capabilities'', ''license_terms'']'
+    constraints: []
+agent_contract:
+  planning_priority: optional
+  agent_notes: Build adapters per jurisdiction. Store discovered service metadata
+    and last successful query.
+  preconditions: []
+  rejection_conditions: &id001
+  - Layer schemas differ by county
+  - Some services require tokens
+  - Public viewing does not always imply bulk scraping permission
+  automated_escalation_triggers:
+  - Use automated fallback or cannot_estimate if this component is unavailable, blocked
+    by terms, or returns low quality.
+sources_tools:
+  free:
+  - ArcGIS REST Services Directory
+  - CKAN/open-data catalogs
+  - Socrata portals
+  paid: []
+  optional: []
+production:
+  allowed_in_production: unknown
+  allowed_in_commercial_product: unknown
+  requires_human_review: false
+  can_fail_closed: true
+  notes: Production suitability requires validation and terms review.
+commercialization:
+  implementation_strategy: api_call
+  license_status: unknown or source-dependent
+  terms_status: review_required
+  attribution_required: unknown
+  copyleft_or_sharealike_risk: unknown
+  paid_usage_required: false
+  notes: Imported from uploaded draft; complete commercial review before production.
+dependencies:
+  software: []
+  datasets: []
+  APIs: []
+  models: []
+  hardware: []
+cost:
+  money: free_or_unknown
+  compute: unknown
+  storage: unknown
+  latency: unknown
+accuracy:
+  reported_metrics: []
+  expected_error_modes: *id001
+  confidence_estimation: unknown
+geographic_coverage:
+  countries: []
+  regions: []
+  coverage_notes: Imported from draft; infer from source/tool documentation before
+    production.
+implementation_notes:
+  suggested_language: Python
+  implementation_difficulty: unknown
+  steps: []
+  edge_cases: *id001
+integration:
+  compatible_with: []
+  alternatives: []
+  upstream_requirements: []
+  downstream_consumers: []
+runtime:
+  envelope_schema: component_runtime_result_v1
+  payload_schema: component_specific_payload_v1
+  output_artifact_types:
+  - source_catalog
+validation:
+  test_inputs: []
+  expected_outputs: []
+  evaluation_metrics: []
+  benchmark_sources: []
+references:
+  papers: []
+  documentation:
+  - 'ArcGIS Feature Service query operation: https://developers.arcgis.com/rest/services-reference/enterprise/query-feature-service/'
+  - 'Esri query features documentation: https://developers.arcgis.com/documentation/portal-and-data-services/data-services/feature-services/query-features/'
+  repositories: []
+  datasets: []
+  websites: []
+draft_import:
+  source_file: components(1).json
+  original_id: county_arcgis_discovery
+  original_category: data_discovery
+  original_inputs:
+  - county_name
+  - state
+  - jurisdiction URLs
+  - search engine results
+  - ArcGIS REST service catalog URL
+  original_outputs:
+  - candidate_service_urls
+  - layer_ids
+  - layer_names
+  - field_schema
+  - query_capabilities
+  - license_terms
+  original_limits_caveats: *id001
+  original_links:
+  - label: ArcGIS Feature Service query operation
+    url: https://developers.arcgis.com/rest/services-reference/enterprise/query-feature-service/
+  - label: Esri query features documentation
+    url: https://developers.arcgis.com/documentation/portal-and-data-services/data-services/feature-services/query-features/
+tags:
+- data_discovery
+- draft-import

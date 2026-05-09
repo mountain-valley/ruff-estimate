@@ -1,0 +1,137 @@
+id: research.rooftop_unet_segmentation_baseline
+name: MIT U-Net rooftop segmentation baseline
+version: 0.3.0-imported-draft
+component_kind: estimator
+category: research_imagery_segmentation
+status: proposed
+summary: MIT-licensed baseline repository for rooftop detection/segmentation from
+  satellite imagery using U-Net-style image segmentation.
+role: MIT-licensed baseline repository for rooftop detection/segmentation from satellite
+  imagery using U-Net-style image segmentation.
+purpose: MIT-licensed baseline repository for rooftop detection/segmentation from
+  satellite imagery using U-Net-style image segmentation.
+artifact_contract:
+  inputs:
+  - artifact_type: orthophoto_image_chip
+    required: true
+    description: 'Canonicalized input artifact derived from draft inputs: [''satellite/aerial
+      imagery tiles'', ''roof masks/labels'', ''training configuration'', ''georeferencing
+      information for production use'']'
+    constraints: []
+  outputs:
+  - artifact_type: roof_segmentation_mask
+    required: true
+    description: 'Canonicalized output artifact derived from draft outputs: [''roof
+      mask raster'', ''roof polygon after vectorization'', ''segmentation confidence/diagnostics'']'
+    constraints: []
+  - artifact_type: roof_footprint_polygon
+    required: false
+    description: 'Canonicalized output artifact derived from draft outputs: [''roof
+      mask raster'', ''roof polygon after vectorization'', ''segmentation confidence/diagnostics'']'
+    constraints: []
+agent_contract:
+  planning_priority: research_reference
+  agent_notes: Good simple baseline for roof-mask extraction. Use as an imagery expert
+    and compare against footprint/parcel data.
+  preconditions: []
+  rejection_conditions: &id001
+  - GitHub repository lists MIT license
+  - Likely a baseline/prototype rather than production-grade model
+  - Imagery segmentation alone does not estimate pitch or 3D surface area
+  automated_escalation_triggers:
+  - Use automated fallback or cannot_estimate if this component is unavailable, blocked
+    by terms, or returns low quality.
+sources_tools:
+  free:
+  - abhirup-ghosh rooftop U-Net repository
+  - PyTorch/Keras-style CV stack
+  paid: []
+  optional: []
+production:
+  allowed_in_production: unknown
+  allowed_in_commercial_product: unknown
+  requires_human_review: false
+  can_fail_closed: true
+  notes: Research-derived component. Requires technical validation and license/terms
+    review before production.
+commercialization:
+  implementation_strategy: reimplementation
+  license_status: MIT indicated by draft
+  terms_status: review_required
+  attribution_required: unknown
+  copyleft_or_sharealike_risk: low
+  paid_usage_required: false
+  notes: Prefer reimplementation/benchmark use until legal and technical review is
+    complete.
+dependencies:
+  software: []
+  datasets: []
+  APIs: []
+  models: []
+  hardware: []
+cost:
+  money: free_or_unknown
+  compute: unknown
+  storage: unknown
+  latency: unknown
+accuracy:
+  reported_metrics: []
+  expected_error_modes: *id001
+  confidence_estimation: unknown
+geographic_coverage:
+  countries: []
+  regions: []
+  coverage_notes: Imported from draft; infer from source/tool documentation before
+    production.
+implementation_notes:
+  suggested_language: Python
+  implementation_difficulty: unknown
+  steps: []
+  edge_cases: *id001
+integration:
+  compatible_with: []
+  alternatives: []
+  upstream_requirements: []
+  downstream_consumers: []
+runtime:
+  envelope_schema: component_runtime_result_v1
+  payload_schema: component_specific_payload_v1
+  output_artifact_types:
+  - roof_segmentation_mask
+  - roof_footprint_polygon
+validation:
+  test_inputs: []
+  expected_outputs: []
+  evaluation_metrics: []
+  benchmark_sources: []
+references:
+  papers: []
+  documentation:
+  - 'Rooftop Detection U-Net GitHub: https://github.com/abhirup-ghosh/rooftop-detection-unet-image-segmentation'
+  - 'Repository license file: https://github.com/abhirup-ghosh/rooftop-detection-unet-image-segmentation/blob/main/LICENSE'
+  repositories: []
+  datasets: []
+  websites: []
+draft_import:
+  source_file: components(1).json
+  original_id: id_rooftop_unet_segmentation_baseline
+  original_category: research_imagery_segmentation
+  original_inputs:
+  - satellite/aerial imagery tiles
+  - roof masks/labels
+  - training configuration
+  - georeferencing information for production use
+  original_outputs:
+  - roof mask raster
+  - roof polygon after vectorization
+  - segmentation confidence/diagnostics
+  original_limits_caveats: *id001
+  original_links:
+  - label: Rooftop Detection U-Net GitHub
+    url: https://github.com/abhirup-ghosh/rooftop-detection-unet-image-segmentation
+  - label: Repository license file
+    url: https://github.com/abhirup-ghosh/rooftop-detection-unet-image-segmentation/blob/main/LICENSE
+tags:
+- research_imagery_segmentation
+- draft-import
+- research

@@ -1,0 +1,138 @@
+id: source.google_solar_optional
+name: Google Solar API optional benchmark
+version: 0.3.0-imported-draft
+component_kind: source
+category: optional_paid_or_quota_api
+status: candidate
+summary: Optional direct roof segment/statistics source or validation benchmark; may
+  not fit the 'free only' constraint at scale.
+role: Optional direct roof segment/statistics source or validation benchmark; may
+  not fit the 'free only' constraint at scale.
+purpose: Optional direct roof segment/statistics source or validation benchmark; may
+  not fit the 'free only' constraint at scale.
+artifact_contract:
+  inputs:
+  - artifact_type: geocoded_point
+    required: true
+    description: 'Canonicalized input artifact derived from draft inputs: [''lat'',
+      ''lon'', ''API key'', ''quality filters'']'
+    constraints: []
+  outputs:
+  - artifact_type: google_solar_insights
+    required: true
+    description: 'Canonicalized output artifact derived from draft outputs: [''buildingInsights'',
+      ''wholeRoofStats.areaMeters2'', ''roofSegmentStats'', ''solarPotential'']'
+    constraints: []
+  - artifact_type: roof_area_estimate
+    required: false
+    description: 'Canonicalized output artifact derived from draft outputs: [''buildingInsights'',
+      ''wholeRoofStats.areaMeters2'', ''roofSegmentStats'', ''solarPotential'']'
+    constraints: []
+agent_contract:
+  planning_priority: optional
+  agent_notes: Useful as a benchmark or optional source, not required for the free
+    pipeline.
+  preconditions: []
+  rejection_conditions: &id001
+  - Pricing/coverage/terms apply
+  - Solar-oriented output may differ from total roofing-material area
+  - Must verify correct building and fields
+  automated_escalation_triggers:
+  - Use automated fallback or cannot_estimate if this component is unavailable, blocked
+    by terms, or returns low quality.
+sources_tools:
+  free:
+  - possible free-tier/limited testing depending on account/pricing
+  paid:
+  - Google Maps Platform Solar API
+  optional: []
+production:
+  allowed_in_production: unknown
+  allowed_in_commercial_product: unknown
+  requires_human_review: false
+  can_fail_closed: true
+  notes: Optional paid/quota source. Production use depends on commercial API/data
+    terms.
+commercialization:
+  implementation_strategy: api_call
+  license_status: vendor_terms
+  terms_status: review_required
+  attribution_required: unknown
+  copyleft_or_sharealike_risk: none
+  paid_usage_required: true
+  notes: Use only under reviewed commercial account/contract.
+dependencies:
+  software: []
+  datasets: []
+  APIs: []
+  models: []
+  hardware: []
+cost:
+  money: paid_or_optional
+  compute: unknown
+  storage: unknown
+  latency: unknown
+accuracy:
+  reported_metrics: []
+  expected_error_modes: *id001
+  confidence_estimation: unknown
+geographic_coverage:
+  countries: []
+  regions: []
+  coverage_notes: Imported from draft; infer from source/tool documentation before
+    production.
+implementation_notes:
+  suggested_language: Python
+  implementation_difficulty: unknown
+  steps: []
+  edge_cases: *id001
+integration:
+  compatible_with: []
+  alternatives: []
+  upstream_requirements: []
+  downstream_consumers: []
+runtime:
+  envelope_schema: component_runtime_result_v1
+  payload_schema: roof_area_estimate_v1
+  output_artifact_types:
+  - google_solar_insights
+  - roof_area_estimate
+validation:
+  test_inputs: []
+  expected_outputs: []
+  evaluation_metrics: []
+  benchmark_sources: []
+references:
+  papers: []
+  documentation:
+  - 'Building Insights request guide: https://developers.google.com/maps/documentation/solar/building-insights'
+  - 'buildingInsights.findClosest reference: https://developers.google.com/maps/documentation/solar/reference/rest/v1/buildingInsights/findClosest'
+  - 'Solar API overview: https://developers.google.com/maps/documentation/solar/overview'
+  repositories: []
+  datasets: []
+  websites: []
+draft_import:
+  source_file: components(1).json
+  original_id: google_solar_optional
+  original_category: optional_paid_or_quota_api
+  original_inputs:
+  - lat
+  - lon
+  - API key
+  - quality filters
+  original_outputs:
+  - buildingInsights
+  - wholeRoofStats.areaMeters2
+  - roofSegmentStats
+  - solarPotential
+  original_limits_caveats: *id001
+  original_links:
+  - label: Building Insights request guide
+    url: https://developers.google.com/maps/documentation/solar/building-insights
+  - label: buildingInsights.findClosest reference
+    url: https://developers.google.com/maps/documentation/solar/reference/rest/v1/buildingInsights/findClosest
+  - label: Solar API overview
+    url: https://developers.google.com/maps/documentation/solar/overview
+tags:
+- optional_paid_or_quota_api
+- draft-import

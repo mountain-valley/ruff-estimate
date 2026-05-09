@@ -1,0 +1,70 @@
+- id: raw_address
+  description: User-provided address string.
+- id: normalized_address
+  description: Parsed and standardized address fields.
+- id: geocoded_point
+  description: Latitude/longitude coordinate plus geocode metadata.
+- id: parcel_polygon
+  description: Property parcel boundary polygon.
+- id: building_footprint_set
+  description: Candidate building polygons from a source.
+- id: selected_building
+  description: Chosen target building/roof footprint and match confidence.
+- id: building_search_bounds
+  description: Bounding box or polygon used to query source data.
+- id: orthophoto_image_chip
+  description: Georeferenced overhead image chip.
+- id: lidar_point_cloud
+  description: Cropped point cloud for the target building area.
+- id: dsm_raster
+  description: Digital surface model raster.
+- id: roof_plane_set
+  description: Estimated roof facets with geometry, normals, pitch, area.
+- id: pitch_estimate
+  description: Roof pitch or pitch distribution.
+- id: roof_area_estimate
+  description: Single quantitative estimate of roof surface area.
+- id: quality_report
+  description: Component/source/estimate quality diagnostics.
+- id: selected_component_plan
+  description: Selector output choosing downstream components.
+- id: fused_roof_area_estimate
+  description: Combined estimate from multiple estimators.
+- id: product_decision
+  description: Automated decision to return or not return an estimate.
+- id: final_roof_measurement_report
+  description: Customer-facing or API-facing final report.
+- id: source_catalog
+  description: Discovered data/API service catalog and layer metadata.
+- id: property_record
+  description: Assessor/property record attributes, sketches, or cards.
+- id: geometric_measurement
+  description: Projected area/length/buffer measurement metadata.
+- id: roof_segmentation_mask
+  description: Raster or vector roof/building segmentation result.
+- id: roof_footprint_polygon
+  description: Roof outline polygon, often from imagery segmentation.
+- id: permit_record_set
+  description: Permit records and metadata for the property.
+- id: google_solar_insights
+  description: Google Solar API building/roof/solar insights payload.
+- id: roof_wireframe
+  description: Predicted roof vertices/edges/wireframe representation.
+- id: lod2_building_model
+  description: LoD2/LoD2.2 reconstructed building model.
+- id: training_dataset
+  description: Training dataset artifact for model development.
+- id: benchmark_dataset
+  description: Benchmark/evaluation dataset artifact.
+- id: building_mesh
+  description: 3D mesh representation of building/roof surfaces.
+- id: obstruction_polygon_set
+  description: Detected rooftop obstructions such as panels, equipment, or superstructures.
+- id: usable_rooftop_area_estimate
+  description: Usable/free rooftop area estimate distinct from total roof area.
+- id: solar_panel_detection
+  description: Solar panel mask/detection metadata.
+- id: dataset_download
+  description: Dataset archive or access manifest.
+- id: development_label_set
+  description: Human-created development labels; not production output.

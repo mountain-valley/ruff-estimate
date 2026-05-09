@@ -1,0 +1,64 @@
+id: pipeline.fully_automated_multi_source_blueprint
+name: Fully Automated Multi-Source Roof Measurement Blueprint
+version: 0.4.0
+production_allowed: true
+manual_review_allowed: false
+
+inputs:
+  - raw_address
+
+outputs:
+  - product_decision
+  - final_roof_measurement_report
+
+stages:
+  - name: address_and_location
+    candidate_components:
+      - transform.addr_normalize
+      - source.geocode_census
+      - source.geocode_nominatim
+
+  - name: parcel_and_building_candidates
+    candidate_components:
+      - source.county_arcgis_discovery
+      - source.parcel_query_arcgis
+      - source.building_footprints_county
+      - source.building_footprints_microsoft_us
+      - source.building_footprints_osm
+      - selector.footprint_selection
+      - transform.projected_crs_geometry
+
+  - name: evidence_sources
+    candidate_components:
+      - source.lidar_usgs_3dep_ept
+      - source.lidar_opentopography_api
+      - source.naip_imagery
+      - source.assessor_records
+      - source.permit_records
+      - source.google_solar_optional
+      - source.paid_property_data_optional
+
+  - name: estimators
+    candidate_components:
+      - estimator.roof_plane_fit_lidar
+      - estimator.dsm_slope_area
+      - estimator.footprint_pitch_area
+      - estimator.imagery_segmentation
+
+  - name: fusion_and_product_decision
+    candidate_components:
+      - quality.lidar_quality_assessor
+      - fusion.roof_area_moe
+      - product_decision.automated_return_policy
+
+automated_decision_policy:
+  allowed_decisions:
+    - return_estimate
+    - return_estimate_with_low_confidence
+    - use_fallback_source
+    - cannot_estimate
+  forbidden_paths:
+    - dev.manual_labeling_workbench
+  notes:
+    - Manual review is not a production path.
+    - Components with unresolved commercial terms should be filtered out by production selectors unless explicitly allowed by policy.

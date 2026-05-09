@@ -1,0 +1,154 @@
+id: research.stdl_proj_rooftops
+name: STDL proj-rooftops usable-surface workflows
+version: 0.3.0-imported-draft
+component_kind: estimator
+category: research_rooftop_usable_area
+status: proposed
+summary: MIT-licensed workflows using aerial imagery and/or LiDAR point clouds to
+  evaluate available rooftop surface by detecting occupied/free rooftop objects.
+role: MIT-licensed workflows using aerial imagery and/or LiDAR point clouds to evaluate
+  available rooftop surface by detecting occupied/free rooftop objects.
+purpose: MIT-licensed workflows using aerial imagery and/or LiDAR point clouds to
+  evaluate available rooftop surface by detecting occupied/free rooftop objects.
+artifact_contract:
+  inputs:
+  - artifact_type: orthophoto_image_chip
+    required: true
+    description: 'Canonicalized input artifact derived from draft inputs: [''aerial
+      imagery'', ''LiDAR point cloud optional'', ''roof/building geometries'', ''trained/random-forest/segmentation
+      workflow assets'']'
+    constraints: []
+  - artifact_type: lidar_point_cloud
+    required: false
+    description: 'Canonicalized input artifact derived from draft inputs: [''aerial
+      imagery'', ''LiDAR point cloud optional'', ''roof/building geometries'', ''trained/random-forest/segmentation
+      workflow assets'']'
+    constraints: []
+  - artifact_type: selected_building
+    required: false
+    description: 'Canonicalized input artifact derived from draft inputs: [''aerial
+      imagery'', ''LiDAR point cloud optional'', ''roof/building geometries'', ''trained/random-forest/segmentation
+      workflow assets'']'
+    constraints: []
+  outputs:
+  - artifact_type: obstruction_polygon_set
+    required: true
+    description: 'Canonicalized output artifact derived from draft outputs: [''occupied/free
+      rooftop surface classification'', ''obstruction masks'', ''usable rooftop area
+      estimate'', ''QA artifacts'']'
+    constraints: []
+  - artifact_type: usable_rooftop_area_estimate
+    required: false
+    description: 'Canonicalized output artifact derived from draft outputs: [''occupied/free
+      rooftop surface classification'', ''obstruction masks'', ''usable rooftop area
+      estimate'', ''QA artifacts'']'
+    constraints: []
+agent_contract:
+  planning_priority: research_reference
+  agent_notes: Use after total-area estimation to classify usable/occupied surface
+    and support solar/obstruction workflows.
+  preconditions: []
+  rejection_conditions: &id001
+  - GitHub repository lists MIT license
+  - Aimed at available/usable rooftop surface rather than total roofing-material area
+  - Swiss data/workflows may require adaptation to U.S. imagery and roof materials
+  automated_escalation_triggers:
+  - Use automated fallback or cannot_estimate if this component is unavailable, blocked
+    by terms, or returns low quality.
+sources_tools:
+  free:
+  - swiss-territorial-data-lab/proj-rooftops
+  - Open3D
+  - segment-geospatial
+  - random forest workflows
+  paid: []
+  optional: []
+production:
+  allowed_in_production: unknown
+  allowed_in_commercial_product: unknown
+  requires_human_review: false
+  can_fail_closed: true
+  notes: Research-derived component. Requires technical validation and license/terms
+    review before production.
+commercialization:
+  implementation_strategy: reimplementation
+  license_status: MIT indicated by draft
+  terms_status: review_required
+  attribution_required: unknown
+  copyleft_or_sharealike_risk: low
+  paid_usage_required: false
+  notes: Prefer reimplementation/benchmark use until legal and technical review is
+    complete.
+dependencies:
+  software: []
+  datasets: []
+  APIs: []
+  models: []
+  hardware: []
+cost:
+  money: free_or_unknown
+  compute: unknown
+  storage: unknown
+  latency: unknown
+accuracy:
+  reported_metrics: []
+  expected_error_modes: *id001
+  confidence_estimation: unknown
+geographic_coverage:
+  countries: []
+  regions: []
+  coverage_notes: Imported from draft; infer from source/tool documentation before
+    production.
+implementation_notes:
+  suggested_language: Python
+  implementation_difficulty: unknown
+  steps: []
+  edge_cases: *id001
+integration:
+  compatible_with: []
+  alternatives: []
+  upstream_requirements: []
+  downstream_consumers: []
+runtime:
+  envelope_schema: component_runtime_result_v1
+  payload_schema: component_specific_payload_v1
+  output_artifact_types:
+  - obstruction_polygon_set
+  - usable_rooftop_area_estimate
+validation:
+  test_inputs: []
+  expected_outputs: []
+  evaluation_metrics: []
+  benchmark_sources: []
+references:
+  papers: []
+  documentation:
+  - 'proj-rooftops GitHub: https://github.com/swiss-territorial-data-lab/proj-rooftops'
+  - 'Project site: https://tech.stdl.ch/PROJ-ROOFTOPS/'
+  repositories: []
+  datasets: []
+  websites: []
+draft_import:
+  source_file: components(1).json
+  original_id: id_stdl_proj_rooftops
+  original_category: research_rooftop_usable_area
+  original_inputs:
+  - aerial imagery
+  - LiDAR point cloud optional
+  - roof/building geometries
+  - trained/random-forest/segmentation workflow assets
+  original_outputs:
+  - occupied/free rooftop surface classification
+  - obstruction masks
+  - usable rooftop area estimate
+  - QA artifacts
+  original_limits_caveats: *id001
+  original_links:
+  - label: proj-rooftops GitHub
+    url: https://github.com/swiss-territorial-data-lab/proj-rooftops
+  - label: Project site
+    url: https://tech.stdl.ch/PROJ-ROOFTOPS/
+tags:
+- research_rooftop_usable_area
+- draft-import
+- research

@@ -1,12 +1,12 @@
 id: source.building_footprints_microsoft_us
 name: Microsoft U.S. Building Footprints
-version: 0.1.0
+version: 0.4.0-draft-integrated
 component_kind: source
 category: building_footprints
 status: candidate
 summary: Nationwide open fallback for building footprint polygons.
 role: Retrieve candidate building footprint polygons near a geocoded point or parcel.
-purpose: Retrieve candidate building footprint polygons near a geocoded point or parcel.
+purpose: Nationwide open fallback for building footprint polygons.
 artifact_contract:
   inputs:
   - artifact_type: building_search_bounds
@@ -21,14 +21,21 @@ artifact_contract:
     constraints: []
 agent_contract:
   planning_priority: fallback
-  agent_notes: Good national fallback; local/county footprints may be more accurate.
+  agent_notes: 'Good national fallback; local/county footprints may be more accurate.
     Track ODbL obligations.
+
+    Useful national fallback. Spatial-index by state/region before production use.'
   preconditions: []
-  rejection_conditions: []
+  rejection_conditions:
+  - Computer-generated from imagery
+  - May be stale or shifted
+  - May miss small/obscured structures
+  - ODbL license requirements
   automated_escalation_triggers: []
 sources_tools:
   free:
   - Microsoft USBuildingFootprints
+  - Microsoft USBuildingFootprints GitHub data
   paid: []
   optional: []
 production:
@@ -36,15 +43,15 @@ production:
   allowed_in_commercial_product: unknown
   requires_human_review: false
   can_fail_closed: true
-  notes: ODbL implications for commercial derived databases must be reviewed.
+  notes: ODbL obligations need review for commercial derived database use.
 commercialization:
   implementation_strategy: direct_dependency
-  license_status: ODbL
+  license_status: ODbL indicated by draft
   terms_status: review_required
   attribution_required: true
   copyleft_or_sharealike_risk: medium
   paid_usage_required: false
-  notes: Use carefully in commercial product; consult counsel on ODbL database obligations.
+  notes: Consult counsel on database obligations.
 dependencies:
   software:
   - geopandas
@@ -61,7 +68,11 @@ cost:
   latency: interactive_after_indexing
 accuracy:
   reported_metrics: []
-  expected_error_modes: []
+  expected_error_modes:
+  - Computer-generated from imagery
+  - May be stale or shifted
+  - May miss small/obscured structures
+  - ODbL license requirements
   confidence_estimation: unknown
 geographic_coverage:
   countries: []
@@ -89,7 +100,9 @@ validation:
   benchmark_sources: []
 references:
   papers: []
-  documentation: []
+  documentation:
+  - 'Microsoft U.S. Building Footprints: https://github.com/microsoft/USBuildingFootprints'
+  - 'Raw README: https://raw.githubusercontent.com/Microsoft/USBuildingFootprints/master/README.md'
   repositories:
   - https://github.com/microsoft/USBuildingFootprints
   datasets: []
@@ -99,3 +112,26 @@ tags:
 - microsoft
 - source
 - fallback
+- building_footprints
+- draft-import
+draft_import:
+  source_file: components(1).json
+  original_id: building_footprints_microsoft_us
+  original_category: building_footprints
+  original_inputs:
+  - lat/lon or bounding box
+  - state/region GeoJSON download
+  original_outputs:
+  - building_footprint_polygons
+  - footprint_area_projected
+  - source_metadata
+  original_limits_caveats:
+  - Computer-generated from imagery
+  - May be stale or shifted
+  - May miss small/obscured structures
+  - ODbL license requirements
+  original_links:
+  - label: Microsoft U.S. Building Footprints
+    url: https://github.com/microsoft/USBuildingFootprints
+  - label: Raw README
+    url: https://raw.githubusercontent.com/Microsoft/USBuildingFootprints/master/README.md

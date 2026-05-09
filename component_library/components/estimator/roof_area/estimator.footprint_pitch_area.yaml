@@ -1,14 +1,13 @@
 id: estimator.footprint_pitch_area
 name: Footprint × Pitch Area Estimator
-version: 0.1.0
+version: 0.4.0-draft-integrated
 component_kind: estimator
 category: roof_area
 status: candidate
-summary: Fallback area estimate from projected footprint area and pitch estimate/prior.
+summary: Cheap approximate roof surface area from projected footprint and pitch.
 role: Produce an approximate roof surface area estimate when detailed 3D geometry
   is unavailable.
-purpose: Produce an approximate roof surface area estimate when detailed 3D geometry
-  is unavailable.
+purpose: Cheap approximate roof surface area from projected footprint and pitch.
 artifact_contract:
   inputs:
   - artifact_type: selected_building
@@ -27,16 +26,22 @@ artifact_contract:
     constraints: []
 agent_contract:
   planning_priority: fallback
-  agent_notes: Keep uncertainty wide unless pitch is measured. Useful sanity-check
+  agent_notes: 'Keep uncertainty wide unless pitch is measured. Useful sanity-check
     baseline even when better estimators exist.
+
+    Baseline fallback. Keep uncertainty wide unless pitch is observed.'
   preconditions: []
-  rejection_conditions: []
+  rejection_conditions:
+  - Weak for complex roofs with multiple pitches, dormers, hips/valleys, or large
+    overhangs
+  - Pitch priors can be regionally biased
   automated_escalation_triggers: []
 sources_tools:
   free:
   - GeoPandas
   - Shapely
   - simple math
+  - GeoPandas/Shapely
   paid: []
   optional: []
 production:
@@ -72,6 +77,9 @@ accuracy:
   - Overhangs
   - Bad footprint
   - Pitch prior bias
+  - Weak for complex roofs with multiple pitches, dormers, hips/valleys, or large
+    overhangs
+  - Pitch priors can be regionally biased
   confidence_estimation: heuristic
 geographic_coverage:
   countries: []
@@ -99,7 +107,8 @@ validation:
   benchmark_sources: []
 references:
   papers: []
-  documentation: []
+  documentation:
+  - 'GeoPandas area/projection tools: https://geopandas.org/en/stable/docs/user_guide/projections.html'
   repositories: []
   datasets: []
   websites: []
@@ -108,3 +117,24 @@ tags:
 - fallback
 - area
 - pitch
+- fallback_estimator
+- draft-import
+draft_import:
+  source_file: components(1).json
+  original_id: footprint_pitch_estimator
+  original_category: fallback_estimator
+  original_inputs:
+  - projected footprint/facet area
+  - pitch_rise_per_12 OR pitch_prior_distribution
+  original_outputs:
+  - roof_area_estimate
+  - roofing_squares
+  - pitch_multiplier
+  - uncertainty_range
+  original_limits_caveats:
+  - Weak for complex roofs with multiple pitches, dormers, hips/valleys, or large
+    overhangs
+  - Pitch priors can be regionally biased
+  original_links:
+  - label: GeoPandas area/projection tools
+    url: https://geopandas.org/en/stable/docs/user_guide/projections.html

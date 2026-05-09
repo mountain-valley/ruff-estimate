@@ -1,0 +1,151 @@
+id: source.paid_property_data_optional
+name: Paid property/parcel/building data aggregators
+version: 0.3.0-imported-draft
+component_kind: source
+category: optional_paid_data
+status: candidate
+summary: Optional fallback/enrichment for parcel/building/assessor attributes when
+  public sources are inconsistent.
+role: Optional fallback/enrichment for parcel/building/assessor attributes when public
+  sources are inconsistent.
+purpose: Optional fallback/enrichment for parcel/building/assessor attributes when
+  public sources are inconsistent.
+artifact_contract:
+  inputs:
+  - artifact_type: normalized_address
+    required: true
+    description: 'Canonicalized input artifact derived from draft inputs: [''address
+      OR APN OR lat/lon'']'
+    constraints: []
+  - artifact_type: geocoded_point
+    required: false
+    description: 'Canonicalized input artifact derived from draft inputs: [''address
+      OR APN OR lat/lon'']'
+    constraints: []
+  outputs:
+  - artifact_type: property_record
+    required: true
+    description: 'Canonicalized output artifact derived from draft outputs: [''parcel
+      attributes'', ''assessor data'', ''tax/deed fields'', ''building characteristics'',
+      ''some footprint/roof-related enrichments depending on vendor'']'
+    constraints: []
+  - artifact_type: parcel_polygon
+    required: false
+    description: 'Canonicalized output artifact derived from draft outputs: [''parcel
+      attributes'', ''assessor data'', ''tax/deed fields'', ''building characteristics'',
+      ''some footprint/roof-related enrichments depending on vendor'']'
+    constraints: []
+  - artifact_type: building_footprint_set
+    required: false
+    description: 'Canonicalized output artifact derived from draft outputs: [''parcel
+      attributes'', ''assessor data'', ''tax/deed fields'', ''building characteristics'',
+      ''some footprint/roof-related enrichments depending on vendor'']'
+    constraints: []
+agent_contract:
+  planning_priority: optional
+  agent_notes: Treat as enrichment or fallback; track provenance to avoid circular
+    validation.
+  preconditions: []
+  rejection_conditions: &id001
+  - Cost and licensing
+  - May aggregate same imperfect public records
+  - Not a substitute for measured roof geometry
+  automated_escalation_triggers:
+  - Use automated fallback or cannot_estimate if this component is unavailable, blocked
+    by terms, or returns low quality.
+sources_tools:
+  free: []
+  paid:
+  - Regrid
+  - ATTOM
+  - CoreLogic/Cotality
+  optional: []
+production:
+  allowed_in_production: unknown
+  allowed_in_commercial_product: unknown
+  requires_human_review: false
+  can_fail_closed: true
+  notes: Optional paid/quota source. Production use depends on commercial API/data
+    terms.
+commercialization:
+  implementation_strategy: api_call
+  license_status: vendor_terms
+  terms_status: review_required
+  attribution_required: unknown
+  copyleft_or_sharealike_risk: none
+  paid_usage_required: true
+  notes: Use only under reviewed commercial account/contract.
+dependencies:
+  software: []
+  datasets: []
+  APIs: []
+  models: []
+  hardware: []
+cost:
+  money: paid_or_optional
+  compute: unknown
+  storage: unknown
+  latency: unknown
+accuracy:
+  reported_metrics: []
+  expected_error_modes: *id001
+  confidence_estimation: unknown
+geographic_coverage:
+  countries: []
+  regions: []
+  coverage_notes: Imported from draft; infer from source/tool documentation before
+    production.
+implementation_notes:
+  suggested_language: Python
+  implementation_difficulty: unknown
+  steps: []
+  edge_cases: *id001
+integration:
+  compatible_with: []
+  alternatives: []
+  upstream_requirements: []
+  downstream_consumers: []
+runtime:
+  envelope_schema: component_runtime_result_v1
+  payload_schema: building_footprint_set_v1
+  output_artifact_types:
+  - property_record
+  - parcel_polygon
+  - building_footprint_set
+validation:
+  test_inputs: []
+  expected_outputs: []
+  evaluation_metrics: []
+  benchmark_sources: []
+references:
+  papers: []
+  documentation:
+  - 'Regrid API: https://regrid.com/api'
+  - 'ATTOM assessor data: https://www.attomdata.com/data/property-data/assessor-data/'
+  - 'Cotality parcel data: https://www.cotality.com/products/parcel-data'
+  repositories: []
+  datasets: []
+  websites: []
+draft_import:
+  source_file: components(1).json
+  original_id: paid_property_data_optional
+  original_category: optional_paid_data
+  original_inputs:
+  - address OR APN OR lat/lon
+  original_outputs:
+  - parcel attributes
+  - assessor data
+  - tax/deed fields
+  - building characteristics
+  - some footprint/roof-related enrichments depending on vendor
+  original_limits_caveats: *id001
+  original_links:
+  - label: Regrid API
+    url: https://regrid.com/api
+  - label: ATTOM assessor data
+    url: https://www.attomdata.com/data/property-data/assessor-data/
+  - label: Cotality parcel data
+    url: https://www.cotality.com/products/parcel-data
+tags:
+- optional_paid_data
+- draft-import

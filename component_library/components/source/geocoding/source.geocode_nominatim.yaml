@@ -1,0 +1,128 @@
+id: source.geocode_nominatim
+name: OpenStreetMap Nominatim geocoder
+version: 0.3.0-imported-draft
+component_kind: source
+category: geocoding
+status: candidate
+summary: Open-source geocoder and reverse geocoder using OSM data.
+role: Open-source geocoder and reverse geocoder using OSM data.
+purpose: Open-source geocoder and reverse geocoder using OSM data.
+artifact_contract:
+  inputs:
+  - artifact_type: normalized_address
+    required: true
+    description: 'Canonicalized input artifact derived from draft inputs: [''address
+      string OR lat/lon'']'
+    constraints: []
+  outputs:
+  - artifact_type: geocoded_point
+    required: true
+    description: 'Canonicalized output artifact derived from draft outputs: [''lat'',
+      ''lon'', ''OSM object'', ''display_name'', ''address_parts'', ''importance'']'
+    constraints: []
+agent_contract:
+  planning_priority: optional
+  agent_notes: Use sparingly or self-host for scale. Good cross-check for Census/Google/county
+    results.
+  preconditions: []
+  rejection_conditions: &id001
+  - Public endpoint usage is rate-limited by policy
+  - Reverse geocoding finds closest suitable OSM object, not necessarily the exact
+    address
+  automated_escalation_triggers:
+  - Use automated fallback or cannot_estimate if this component is unavailable, blocked
+    by terms, or returns low quality.
+sources_tools:
+  free:
+  - Nominatim public API
+  - self-hosted Nominatim
+  paid:
+  - commercial Nominatim hosts
+  optional: []
+production:
+  allowed_in_production: unknown
+  allowed_in_commercial_product: unknown
+  requires_human_review: false
+  can_fail_closed: true
+  notes: Production suitability requires validation and terms review.
+commercialization:
+  implementation_strategy: api_call
+  license_status: unknown or source-dependent
+  terms_status: review_required
+  attribution_required: unknown
+  copyleft_or_sharealike_risk: unknown
+  paid_usage_required: true
+  notes: Imported from uploaded draft; complete commercial review before production.
+dependencies:
+  software: []
+  datasets: []
+  APIs: []
+  models: []
+  hardware: []
+cost:
+  money: paid_or_optional
+  compute: unknown
+  storage: unknown
+  latency: unknown
+accuracy:
+  reported_metrics: []
+  expected_error_modes: *id001
+  confidence_estimation: unknown
+geographic_coverage:
+  countries: []
+  regions: []
+  coverage_notes: Imported from draft; infer from source/tool documentation before
+    production.
+implementation_notes:
+  suggested_language: Python
+  implementation_difficulty: unknown
+  steps: []
+  edge_cases: *id001
+integration:
+  compatible_with: []
+  alternatives: []
+  upstream_requirements: []
+  downstream_consumers: []
+runtime:
+  envelope_schema: component_runtime_result_v1
+  payload_schema: geocoded_point_v1
+  output_artifact_types:
+  - geocoded_point
+validation:
+  test_inputs: []
+  expected_outputs: []
+  evaluation_metrics: []
+  benchmark_sources: []
+references:
+  papers: []
+  documentation:
+  - 'Nominatim docs: https://nominatim.org/'
+  - 'Reverse API docs: https://nominatim.org/release-docs/latest/api/Reverse/'
+  - 'Usage policy: https://operations.osmfoundation.org/policies/nominatim/'
+  repositories: []
+  datasets: []
+  websites: []
+draft_import:
+  source_file: components(1).json
+  original_id: geocode_nominatim
+  original_category: geocoding
+  original_inputs:
+  - address string OR lat/lon
+  original_outputs:
+  - lat
+  - lon
+  - OSM object
+  - display_name
+  - address_parts
+  - importance
+  original_limits_caveats: *id001
+  original_links:
+  - label: Nominatim docs
+    url: https://nominatim.org/
+  - label: Reverse API docs
+    url: https://nominatim.org/release-docs/latest/api/Reverse/
+  - label: Usage policy
+    url: https://operations.osmfoundation.org/policies/nominatim/
+tags:
+- geocoding
+- draft-import

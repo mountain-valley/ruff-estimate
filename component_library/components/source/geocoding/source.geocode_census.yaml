@@ -1,12 +1,12 @@
 id: source.geocode_census
 name: U.S. Census Geocoder
-version: 0.1.0
+version: 0.4.0-draft-integrated
 component_kind: source
 category: geocoding
 status: candidate
 summary: Free U.S. address-to-coordinate and geography lookup.
 role: Convert a normalized U.S. address into a geocoded point and match metadata.
-purpose: Convert a normalized U.S. address into a geocoded point and match metadata.
+purpose: Free U.S. address-to-coordinate and geography lookup.
 artifact_contract:
   inputs:
   - artifact_type: normalized_address
@@ -21,10 +21,17 @@ artifact_contract:
     constraints: []
 agent_contract:
   planning_priority: primary
-  agent_notes: Good free default geocoder. Cross-check if rooftop-level precision
+  agent_notes: 'Good free default geocoder. Cross-check if rooftop-level precision
     matters.
+
+    Good default free geocoder. Use with a second geocoder or county address-point
+    service when building-level precision matters.'
   preconditions: []
-  rejection_conditions: []
+  rejection_conditions:
+  - U.S.-focused
+  - Derived from MAF/TIGER address ranges; may interpolate and may not be true rooftop
+    coordinates
+  - Batch files have documented record/size limits.
   automated_escalation_triggers: []
 sources_tools:
   free:
@@ -60,7 +67,11 @@ cost:
   latency: interactive
 accuracy:
   reported_metrics: []
-  expected_error_modes: []
+  expected_error_modes:
+  - U.S.-focused
+  - Derived from MAF/TIGER address ranges; may interpolate and may not be true rooftop
+    coordinates
+  - Batch files have documented record/size limits.
   confidence_estimation: unknown
 geographic_coverage:
   countries:
@@ -91,6 +102,9 @@ references:
   papers: []
   documentation:
   - https://www.census.gov/programs-surveys/geography/technical-documentation/complete-technical-documentation/census-geocoder.html
+  - 'Census Geocoder documentation: https://www.census.gov/programs-surveys/geography/technical-documentation/complete-technical-documentation/census-geocoder.html'
+  - 'Census Geocoder landing page: https://geocoding.geo.census.gov/geocoder/'
+  - 'Batch address processing: https://geocoding.geo.census.gov/geocoder/geographies/addressbatch?form='
   repositories: []
   datasets: []
   websites:
@@ -99,3 +113,30 @@ tags:
 - geocoding
 - free
 - us
+- draft-import
+draft_import:
+  source_file: components(1).json
+  original_id: geocode_census
+  original_category: geocoding
+  original_inputs:
+  - normalized_address OR batch CSV with ID, street, city, state, zip
+  original_outputs:
+  - lat
+  - lon
+  - matched_address
+  - match_type
+  - tiger_line_id
+  - geographies
+  - geocode_confidence
+  original_limits_caveats:
+  - U.S.-focused
+  - Derived from MAF/TIGER address ranges; may interpolate and may not be true rooftop
+    coordinates
+  - Batch files have documented record/size limits.
+  original_links:
+  - label: Census Geocoder documentation
+    url: https://www.census.gov/programs-surveys/geography/technical-documentation/complete-technical-documentation/census-geocoder.html
+  - label: Census Geocoder landing page
+    url: https://geocoding.geo.census.gov/geocoder/
+  - label: Batch address processing
+    url: https://geocoding.geo.census.gov/geocoder/geographies/addressbatch?form=

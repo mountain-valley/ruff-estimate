@@ -1,0 +1,130 @@
+id: source.building_footprints_county
+name: County/city building footprints
+version: 0.3.0-imported-draft
+component_kind: source
+category: building_footprints
+status: candidate
+summary: Retrieve local building footprint polygons, often higher quality than national
+  ML-generated footprints.
+role: Retrieve local building footprint polygons, often higher quality than national
+  ML-generated footprints.
+purpose: Retrieve local building footprint polygons, often higher quality than national
+  ML-generated footprints.
+artifact_contract:
+  inputs:
+  - artifact_type: parcel_polygon
+    required: true
+    description: 'Canonicalized input artifact derived from draft inputs: [''parcel_polygon
+      OR lat/lon'', ''building footprint layer URL'']'
+    constraints: []
+  - artifact_type: source_catalog
+    required: false
+    description: 'Canonicalized input artifact derived from draft inputs: [''parcel_polygon
+      OR lat/lon'', ''building footprint layer URL'']'
+    constraints: []
+  outputs:
+  - artifact_type: building_footprint_set
+    required: true
+    description: 'Canonicalized output artifact derived from draft outputs: [''footprint_polygons'',
+      ''structure_type'', ''building_id'', ''source_date'', ''footprint_area_projected'',
+      ''match_confidence'']'
+    constraints: []
+agent_contract:
+  planning_priority: optional
+  agent_notes: Prefer over OSM/Microsoft when recent and locally maintained.
+  preconditions: []
+  rejection_conditions: &id001
+  - May trace walls rather than roof eaves
+  - May omit porches/decks/outbuildings
+  - Coverage varies by jurisdiction
+  automated_escalation_triggers:
+  - Use automated fallback or cannot_estimate if this component is unavailable, blocked
+    by terms, or returns low quality.
+sources_tools:
+  free:
+  - County/city ArcGIS FeatureServer layers
+  - local open data portals
+  paid: []
+  optional: []
+production:
+  allowed_in_production: unknown
+  allowed_in_commercial_product: unknown
+  requires_human_review: false
+  can_fail_closed: true
+  notes: Production suitability requires validation and terms review.
+commercialization:
+  implementation_strategy: api_call
+  license_status: unknown or source-dependent
+  terms_status: review_required
+  attribution_required: unknown
+  copyleft_or_sharealike_risk: unknown
+  paid_usage_required: false
+  notes: Imported from uploaded draft; complete commercial review before production.
+dependencies:
+  software: []
+  datasets: []
+  APIs: []
+  models: []
+  hardware: []
+cost:
+  money: free_or_unknown
+  compute: unknown
+  storage: unknown
+  latency: unknown
+accuracy:
+  reported_metrics: []
+  expected_error_modes: *id001
+  confidence_estimation: unknown
+geographic_coverage:
+  countries: []
+  regions: []
+  coverage_notes: Imported from draft; infer from source/tool documentation before
+    production.
+implementation_notes:
+  suggested_language: Python
+  implementation_difficulty: unknown
+  steps: []
+  edge_cases: *id001
+integration:
+  compatible_with: []
+  alternatives: []
+  upstream_requirements: []
+  downstream_consumers: []
+runtime:
+  envelope_schema: component_runtime_result_v1
+  payload_schema: building_footprint_set_v1
+  output_artifact_types:
+  - building_footprint_set
+validation:
+  test_inputs: []
+  expected_outputs: []
+  evaluation_metrics: []
+  benchmark_sources: []
+references:
+  papers: []
+  documentation:
+  - 'ArcGIS Feature Service query operation: https://developers.arcgis.com/rest/services-reference/enterprise/query-feature-service/'
+  repositories: []
+  datasets: []
+  websites: []
+draft_import:
+  source_file: components(1).json
+  original_id: building_footprints_county
+  original_category: building_footprints
+  original_inputs:
+  - parcel_polygon OR lat/lon
+  - building footprint layer URL
+  original_outputs:
+  - footprint_polygons
+  - structure_type
+  - building_id
+  - source_date
+  - footprint_area_projected
+  - match_confidence
+  original_limits_caveats: *id001
+  original_links:
+  - label: ArcGIS Feature Service query operation
+    url: https://developers.arcgis.com/rest/services-reference/enterprise/query-feature-service/
+tags:
+- building_footprints
+- draft-import

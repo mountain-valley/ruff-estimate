@@ -64,3 +64,17 @@ address
 ## Important commercial constraint
 
 A component being technically useful does not imply it is safe for a commercial product. Each component includes commercialization and production fields to help prevent accidental use of legally incompatible code, data, APIs, or derived outputs.
+
+
+## v0.4 uploaded-draft import
+
+The uploaded draft registry has been imported into this structure. Its original files are preserved under `references/uploaded-draft/`, and each imported component has a canonical YAML file with:
+
+- normalized component kind,
+- canonical artifact inputs/outputs,
+- common runtime-envelope metadata,
+- draft provenance in `draft_import`,
+- commercial/product-readiness fields,
+- production manual-review disabled.
+
+See `docs/draft-import-report.md` and `references/uploaded-draft/import-manifest.yaml`.

@@ -1,0 +1,141 @@
+id: research.roof3d_gpub_dataset
+name: ROOF3D / GPUB roof-plane dataset
+version: 0.3.0-imported-draft
+component_kind: source
+category: research_dataset
+status: proposed
+summary: Dataset/resource for individual building roof-plane and building-section
+  detection; useful for training/evaluating RGB+DSM roof-plane instance segmentation.
+role: Dataset/resource for individual building roof-plane and building-section detection;
+  useful for training/evaluating RGB+DSM roof-plane instance segmentation.
+purpose: Dataset/resource for individual building roof-plane and building-section
+  detection; useful for training/evaluating RGB+DSM roof-plane instance segmentation.
+artifact_contract:
+  inputs:
+  - artifact_type: dataset_download
+    required: true
+    description: 'Canonicalized input artifact derived from draft inputs: [''dataset
+      download'', ''orthophoto/DSM tiles'', ''building-section/roof-plane labels'',
+      ''license review'']'
+    constraints: []
+  outputs:
+  - artifact_type: training_dataset
+    required: true
+    description: 'Canonicalized output artifact derived from draft outputs: [''training
+      samples'', ''roof-plane labels'', ''building-section labels'', ''benchmark data
+      for segmentation models'']'
+    constraints: []
+  - artifact_type: benchmark_dataset
+    required: false
+    description: 'Canonicalized output artifact derived from draft outputs: [''training
+      samples'', ''roof-plane labels'', ''building-section labels'', ''benchmark data
+      for segmentation models'']'
+    constraints: []
+agent_contract:
+  planning_priority: research_reference
+  agent_notes: Use as a training/evaluation source for roof-plane instance segmentation.
+    Track license separately from code licenses.
+  preconditions: []
+  rejection_conditions: &id001
+  - Dataset license/terms need verification before incorporation
+  - Data domain is Germany/Europe; model transfer to U.S. houses may require fine-tuning
+  - Useful for training/evaluation, not a standalone estimator
+  automated_escalation_triggers:
+  - Use automated fallback or cannot_estimate if this component is unavailable, blocked
+    by terms, or returns low quality.
+sources_tools:
+  free:
+  - GPUB GitHub repository
+  - ROOF3D paper
+  - open geodata sources referenced by dataset
+  paid: []
+  optional: []
+production:
+  allowed_in_production: unknown
+  allowed_in_commercial_product: unknown
+  requires_human_review: false
+  can_fail_closed: true
+  notes: Research-derived component. Requires technical validation and license/terms
+    review before production.
+commercialization:
+  implementation_strategy: reference_only
+  license_status: unknown or dataset-dependent
+  terms_status: review_required
+  attribution_required: unknown
+  copyleft_or_sharealike_risk: unknown
+  paid_usage_required: false
+  notes: Prefer reimplementation/benchmark use until legal and technical review is
+    complete.
+dependencies:
+  software: []
+  datasets: []
+  APIs: []
+  models: []
+  hardware: []
+cost:
+  money: free_or_unknown
+  compute: unknown
+  storage: unknown
+  latency: unknown
+accuracy:
+  reported_metrics: []
+  expected_error_modes: *id001
+  confidence_estimation: unknown
+geographic_coverage:
+  countries: []
+  regions: []
+  coverage_notes: Imported from draft; infer from source/tool documentation before
+    production.
+implementation_notes:
+  suggested_language: Python
+  implementation_difficulty: unknown
+  steps: []
+  edge_cases: *id001
+integration:
+  compatible_with: []
+  alternatives: []
+  upstream_requirements: []
+  downstream_consumers: []
+runtime:
+  envelope_schema: component_runtime_result_v1
+  payload_schema: component_specific_payload_v1
+  output_artifact_types:
+  - training_dataset
+  - benchmark_dataset
+validation:
+  test_inputs: []
+  expected_outputs: []
+  evaluation_metrics: []
+  benchmark_sources: []
+references:
+  papers: []
+  documentation:
+  - 'ROOF3D paper: https://isprs-annals.copernicus.org/articles/X-1-W1-2023/971/2023/'
+  - 'GPUB GitHub: https://github.com/dlrPHS/GPUB'
+  repositories: []
+  datasets: []
+  websites: []
+draft_import:
+  source_file: components(1).json
+  original_id: id_roof3d_gpub_dataset
+  original_category: research_dataset
+  original_inputs:
+  - dataset download
+  - orthophoto/DSM tiles
+  - building-section/roof-plane labels
+  - license review
+  original_outputs:
+  - training samples
+  - roof-plane labels
+  - building-section labels
+  - benchmark data for segmentation models
+  original_limits_caveats: *id001
+  original_links:
+  - label: ROOF3D paper
+    url: https://isprs-annals.copernicus.org/articles/X-1-W1-2023/971/2023/
+  - label: GPUB GitHub
+    url: https://github.com/dlrPHS/GPUB
+tags:
+- research_dataset
+- draft-import
+- research

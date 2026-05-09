@@ -1,12 +1,14 @@
 id: dev.manual_labeling_workbench
 name: Development-Only Manual Labeling Workbench
-version: 0.1.0
+version: 0.4.0-draft-integrated
 component_kind: development_only
 category: development_only
 status: candidate
-summary: Manual annotation/QA tool for creating validation labels; not production.
+summary: Handle difficult or low-confidence cases with a remote human-in-the-loop
+  correction interface.
 role: Support dataset creation, debugging, and validation during development.
-purpose: Support dataset creation, debugging, and validation during development.
+purpose: Handle difficult or low-confidence cases with a remote human-in-the-loop
+  correction interface.
 artifact_contract:
   inputs:
   - artifact_type: orthophoto_image_chip
@@ -24,18 +26,26 @@ artifact_contract:
     constraints: []
 agent_contract:
   planning_priority: development_only
-  agent_notes: Never include in production pipeline. Useful for labels, QA, and failure
+  agent_notes: 'Never include in production pipeline. Useful for labels, QA, and failure
     analysis.
+
+    Essential for bootstrapping validation labels and preventing confident failures.'
   preconditions: []
-  rejection_conditions: []
+  rejection_conditions:
+  - Not fully automated
+  - Basemap licensing must be respected for stored screenshots/derived data
   automated_escalation_triggers: []
 sources_tools:
   free:
   - QGIS
   - Leaflet
   - Jupyter
+  - GeoJSON editors
+  - Leaflet/MapLibre web map
+  - Jupyter notebooks
   paid:
   - Mapbox/Google basemaps optional
+  - Mapbox/Google basemap tiles if desired
   optional: []
 production:
   allowed_in_production: false
@@ -64,7 +74,9 @@ cost:
   latency: human_time
 accuracy:
   reported_metrics: []
-  expected_error_modes: []
+  expected_error_modes:
+  - Not fully automated
+  - Basemap licensing must be respected for stored screenshots/derived data
   confidence_estimation: unknown
 geographic_coverage:
   countries: []
@@ -92,7 +104,8 @@ validation:
   benchmark_sources: []
 references:
   papers: []
-  documentation: []
+  documentation:
+  - 'QGIS: https://qgis.org/'
   repositories: []
   datasets: []
   websites: []
@@ -100,3 +113,26 @@ tags:
 - development-only
 - manual-labeling
 - not-production
+- human_in_loop
+- draft-import
+draft_import:
+  source_file: components(1).json
+  original_id: manual_review_workbench
+  original_category: human_in_loop
+  original_inputs:
+  - imagery overlay
+  - footprint candidates
+  - LiDAR facets
+  - expert estimates
+  - warnings
+  original_outputs:
+  - corrected roof/footprint polygons
+  - manual pitch labels
+  - review decision
+  - training labels
+  original_limits_caveats:
+  - Not fully automated
+  - Basemap licensing must be respected for stored screenshots/derived data
+  original_links:
+  - label: QGIS
+    url: https://qgis.org/

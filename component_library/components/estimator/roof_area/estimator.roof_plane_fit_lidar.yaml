@@ -1,14 +1,13 @@
 id: estimator.roof_plane_fit_lidar
 name: LiDAR Roof-Plane Area Estimator
-version: 0.1.0
+version: 0.4.0-draft-integrated
 component_kind: estimator
 category: roof_area
 status: candidate
-summary: Fit planar roof facets from cropped LiDAR and estimate 3D roof surface area.
+summary: Fit planar roof facets from cropped point clouds and compute surface area.
 role: Produce a quantitative roof-area estimate from a selected building and LiDAR
   point cloud.
-purpose: Produce a quantitative roof-area estimate from a selected building and LiDAR
-  point cloud.
+purpose: Fit planar roof facets from cropped point clouds and compute surface area.
 artifact_contract:
   inputs:
   - artifact_type: lidar_point_cloud
@@ -29,9 +28,13 @@ artifact_contract:
 agent_contract:
   planning_priority: primary
   agent_notes: 'Estimator component: returns area_ft2 and uncertainty. Reject if point
-    density/residuals fail quality gates.'
+    density/residuals fail quality gates.
+
+    Core formula: area_xy * sqrt(1 + a^2 + b^2) for plane z=ax+by+c.'
   preconditions: []
-  rejection_conditions: []
+  rejection_conditions:
+  - Can fail with low point density, trees, flat roofs with equipment, or stale LiDAR
+  - Facet polygonization is often harder than plane fitting
   automated_escalation_triggers: []
 sources_tools:
   free:
@@ -39,6 +42,8 @@ sources_tools:
   - laspy
   - NumPy
   - scikit-learn RANSAC
+  - numpy
+  - shapely/geopandas
   paid: []
   optional: []
 production:
@@ -80,6 +85,8 @@ accuracy:
   - Tree occlusion
   - Facet polygonization errors
   - Stale LiDAR
+  - Can fail with low point density, trees, flat roofs with equipment, or stale LiDAR
+  - Facet polygonization is often harder than plane fitting
   confidence_estimation: empirical
 geographic_coverage:
   countries: []
@@ -124,7 +131,10 @@ validation:
   benchmark_sources: []
 references:
   papers: []
-  documentation: []
+  documentation:
+  - 'PDAL documentation: https://pdal.io/'
+  - 'PDAL readers.ept: https://pdal.io/en/2.9.0/stages/readers.ept.html'
+  - 'scikit-learn RANSACRegressor: https://scikit-learn.org/stable/modules/generated/sklearn.linear_model.RANSACRegressor.html'
   repositories: []
   datasets: []
   websites: []
@@ -133,3 +143,33 @@ tags:
 - lidar
 - roof-area
 - planes
+- geometry_estimation
+- draft-import
+draft_import:
+  source_file: components(1).json
+  original_id: roof_plane_fit_lidar
+  original_category: geometry_estimation
+  original_inputs:
+  - cropped point cloud
+  - selected footprint
+  - local projected CRS
+  - ground estimate
+  - classification fields optional
+  original_outputs:
+  - roof_facets
+  - plane_coefficients
+  - facet_areas_3d
+  - total_roof_area
+  - fit_residuals
+  - point_density
+  - quality_score
+  original_limits_caveats:
+  - Can fail with low point density, trees, flat roofs with equipment, or stale LiDAR
+  - Facet polygonization is often harder than plane fitting
+  original_links:
+  - label: PDAL documentation
+    url: https://pdal.io/
+  - label: PDAL readers.ept
+    url: https://pdal.io/en/2.9.0/stages/readers.ept.html
+  - label: scikit-learn RANSACRegressor
+    url: https://scikit-learn.org/stable/modules/generated/sklearn.linear_model.RANSACRegressor.html

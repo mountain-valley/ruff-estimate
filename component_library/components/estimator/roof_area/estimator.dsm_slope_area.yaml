@@ -1,0 +1,137 @@
+id: estimator.dsm_slope_area
+name: DSM/raster slope roof-area estimator
+version: 0.3.0-imported-draft
+component_kind: estimator
+category: geometry_estimation
+status: candidate
+summary: Estimate roof area from a digital surface model clipped to roof footprint/mask.
+role: Estimate roof area from a digital surface model clipped to roof footprint/mask.
+purpose: Estimate roof area from a digital surface model clipped to roof footprint/mask.
+artifact_contract:
+  inputs:
+  - artifact_type: dsm_raster
+    required: true
+    description: 'Canonicalized input artifact derived from draft inputs: [''DSM raster'',
+      ''roof/footprint polygon'', ''local projected CRS'', ''cell size'']'
+    constraints: []
+  - artifact_type: selected_building
+    required: false
+    description: 'Canonicalized input artifact derived from draft inputs: [''DSM raster'',
+      ''roof/footprint polygon'', ''local projected CRS'', ''cell size'']'
+    constraints: []
+  outputs:
+  - artifact_type: roof_area_estimate
+    required: true
+    description: 'Canonicalized output artifact derived from draft outputs: [''slope_raster'',
+      ''surface_area_estimate'', ''quality_metrics'', ''warnings'']'
+    constraints: []
+  - artifact_type: quality_report
+    required: false
+    description: 'Canonicalized output artifact derived from draft outputs: [''slope_raster'',
+      ''surface_area_estimate'', ''quality_metrics'', ''warnings'']'
+    constraints: []
+agent_contract:
+  planning_priority: optional
+  agent_notes: Useful if a high-resolution DSM exists; otherwise prefer point-cloud
+    plane fitting.
+  preconditions: []
+  rejection_conditions: &id001
+  - DEM often represents bare earth, not roof; need DSM or first-surface data
+  - Coarse rasters blur roof planes
+  automated_escalation_triggers:
+  - Use automated fallback or cannot_estimate if this component is unavailable, blocked
+    by terms, or returns low quality.
+sources_tools:
+  free:
+  - rasterio
+  - richdem/GDAL
+  - USGS DEM/DSM if available
+  paid:
+  - commercial DSM providers
+  optional: []
+production:
+  allowed_in_production: unknown
+  allowed_in_commercial_product: unknown
+  requires_human_review: false
+  can_fail_closed: true
+  notes: Production suitability requires validation and terms review.
+commercialization:
+  implementation_strategy: reimplementation
+  license_status: unknown or source-dependent
+  terms_status: review_required
+  attribution_required: unknown
+  copyleft_or_sharealike_risk: unknown
+  paid_usage_required: true
+  notes: Imported from uploaded draft; complete commercial review before production.
+dependencies:
+  software: []
+  datasets: []
+  APIs: []
+  models: []
+  hardware: []
+cost:
+  money: paid_or_optional
+  compute: unknown
+  storage: unknown
+  latency: unknown
+accuracy:
+  reported_metrics: []
+  expected_error_modes: *id001
+  confidence_estimation: unknown
+geographic_coverage:
+  countries: []
+  regions: []
+  coverage_notes: Imported from draft; infer from source/tool documentation before
+    production.
+implementation_notes:
+  suggested_language: Python
+  implementation_difficulty: unknown
+  steps: []
+  edge_cases: *id001
+integration:
+  compatible_with: []
+  alternatives: []
+  upstream_requirements: []
+  downstream_consumers: []
+runtime:
+  envelope_schema: component_runtime_result_v1
+  payload_schema: roof_area_estimate_v1
+  output_artifact_types:
+  - roof_area_estimate
+  - quality_report
+validation:
+  test_inputs: []
+  expected_outputs: []
+  evaluation_metrics: []
+  benchmark_sources: []
+references:
+  papers: []
+  documentation:
+  - 'Rasterio documentation: https://rasterio.readthedocs.io/'
+  - 'USGS 3DEP: https://www.usgs.gov/3d-elevation-program'
+  repositories: []
+  datasets: []
+  websites: []
+draft_import:
+  source_file: components(1).json
+  original_id: dsm_slope_area
+  original_category: geometry_estimation
+  original_inputs:
+  - DSM raster
+  - roof/footprint polygon
+  - local projected CRS
+  - cell size
+  original_outputs:
+  - slope_raster
+  - surface_area_estimate
+  - quality_metrics
+  - warnings
+  original_limits_caveats: *id001
+  original_links:
+  - label: Rasterio documentation
+    url: https://rasterio.readthedocs.io/
+  - label: USGS 3DEP
+    url: https://www.usgs.gov/3d-elevation-program
+tags:
+- geometry_estimation
+- draft-import

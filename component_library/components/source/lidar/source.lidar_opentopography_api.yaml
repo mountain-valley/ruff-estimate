@@ -1,12 +1,12 @@
 id: source.lidar_opentopography_api
 name: OpenTopography LiDAR API
-version: 0.1.0
+version: 0.4.0-draft-integrated
 component_kind: source
 category: elevation_lidar
 status: candidate
-summary: Retrieve LiDAR/topographic data from OpenTopography APIs.
+summary: Alternative or supplementary API access to topographic/LiDAR datasets.
 role: Alternative LiDAR/topographic source for areas indexed by OpenTopography.
-purpose: Alternative LiDAR/topographic source for areas indexed by OpenTopography.
+purpose: Alternative or supplementary API access to topographic/LiDAR datasets.
 artifact_contract:
   inputs:
   - artifact_type: building_search_bounds
@@ -24,14 +24,21 @@ artifact_contract:
     constraints: []
 agent_contract:
   planning_priority: fallback
-  agent_notes: Keep separate from USGS 3DEP. Coverage, license, and API behavior are
-    dataset-dependent.
+  agent_notes: 'Keep separate from USGS 3DEP. Coverage, license, and API behavior
+    are dataset-dependent.
+
+    Useful for areas where OpenTopography indexes relevant local LiDAR or processed
+    DSM/DEM data.'
   preconditions: []
-  rejection_conditions: []
+  rejection_conditions:
+  - Account/API limits can apply
+  - Dataset availability is regional
+  - Processing jobs may be asynchronous
   automated_escalation_triggers: []
 sources_tools:
   free:
   - OpenTopography API
+  - OpenTopography APIs
   paid: []
   optional: []
 production:
@@ -70,6 +77,9 @@ accuracy:
   - No dataset coverage
   - Coarse DEM not suitable for roof geometry
   - Dataset-specific quality
+  - Account/API limits can apply
+  - Dataset availability is regional
+  - Processing jobs may be asynchronous
   confidence_estimation: empirical
 geographic_coverage:
   countries: []
@@ -99,6 +109,9 @@ references:
   papers: []
   documentation:
   - https://portal.opentopography.org/apidocs/
+  - 'OpenTopography API docs: https://portal.opentopography.org/apidocs/'
+  - 'OpenTopography developers: https://opentopography.org/developers'
+  - 'Getting started: https://opentopography.org/start'
   repositories: []
   datasets: []
   websites:
@@ -108,3 +121,30 @@ tags:
 - opentopography
 - source
 - fallback
+- elevation_lidar
+- draft-import
+draft_import:
+  source_file: components(1).json
+  original_id: opentopography_lidar
+  original_category: elevation_lidar
+  original_inputs:
+  - bounding box
+  - dataset ID
+  - API key if required
+  - classification filters
+  original_outputs:
+  - point cloud tiles
+  - DEM/DSM rasters
+  - job metadata
+  - data source metadata
+  original_limits_caveats:
+  - Account/API limits can apply
+  - Dataset availability is regional
+  - Processing jobs may be asynchronous
+  original_links:
+  - label: OpenTopography API docs
+    url: https://portal.opentopography.org/apidocs/
+  - label: OpenTopography developers
+    url: https://opentopography.org/developers
+  - label: Getting started
+    url: https://opentopography.org/start

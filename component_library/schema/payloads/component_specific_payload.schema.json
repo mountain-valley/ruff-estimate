@@ -1,0 +1,6 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Component-Specific Payload",
+  "type": "object",
+  "description": "Generic payload placeholder for components imported from the uploaded draft. Replace with a type-specific schema before production implementation."
+}

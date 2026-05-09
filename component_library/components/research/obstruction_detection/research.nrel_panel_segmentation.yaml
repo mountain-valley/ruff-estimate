@@ -1,0 +1,141 @@
+id: research.nrel_panel_segmentation
+name: NREL Panel-Segmentation
+version: 0.3.0-imported-draft
+component_kind: estimator
+category: research_pv_obstruction_detection
+status: proposed
+summary: MIT-licensed computer-vision package for detecting, locating, and characterizing
+  solar PV installations from satellite and aerial imagery.
+role: MIT-licensed computer-vision package for detecting, locating, and characterizing
+  solar PV installations from satellite and aerial imagery.
+purpose: MIT-licensed computer-vision package for detecting, locating, and characterizing
+  solar PV installations from satellite and aerial imagery.
+artifact_contract:
+  inputs:
+  - artifact_type: orthophoto_image_chip
+    required: true
+    description: 'Canonicalized input artifact derived from draft inputs: [''satellite/aerial
+      imagery'', ''candidate roof/parcel context'', ''model/scripts configuration'']'
+    constraints: []
+  outputs:
+  - artifact_type: solar_panel_detection
+    required: true
+    description: 'Canonicalized output artifact derived from draft outputs: [''solar
+      panel masks/detections'', ''PV installation metadata'', ''roof-obstruction features'',
+      ''quality diagnostics'']'
+    constraints: []
+  - artifact_type: obstruction_polygon_set
+    required: false
+    description: 'Canonicalized output artifact derived from draft outputs: [''solar
+      panel masks/detections'', ''PV installation metadata'', ''roof-obstruction features'',
+      ''quality diagnostics'']'
+    constraints: []
+agent_contract:
+  planning_priority: research_reference
+  agent_notes: Optional obstruction expert for solar panels. Feed detections into
+    usable-area estimates and warning flags.
+  preconditions: []
+  rejection_conditions: &id001
+  - GitHub/OSTI listing indicates MIT license
+  - Detects panels/metadata, not roof geometry itself
+  - Useful mostly for subtracting/flagging PV-obstructed roof area
+  automated_escalation_triggers:
+  - Use automated fallback or cannot_estimate if this component is unavailable, blocked
+    by terms, or returns low quality.
+sources_tools:
+  free:
+  - NREL Panel-Segmentation
+  - Python CV/ML stack
+  paid: []
+  optional: []
+production:
+  allowed_in_production: unknown
+  allowed_in_commercial_product: unknown
+  requires_human_review: false
+  can_fail_closed: true
+  notes: Research-derived component. Requires technical validation and license/terms
+    review before production.
+commercialization:
+  implementation_strategy: reimplementation
+  license_status: MIT indicated by draft
+  terms_status: review_required
+  attribution_required: unknown
+  copyleft_or_sharealike_risk: low
+  paid_usage_required: false
+  notes: Prefer reimplementation/benchmark use until legal and technical review is
+    complete.
+dependencies:
+  software: []
+  datasets: []
+  APIs: []
+  models: []
+  hardware: []
+cost:
+  money: free_or_unknown
+  compute: unknown
+  storage: unknown
+  latency: unknown
+accuracy:
+  reported_metrics: []
+  expected_error_modes: *id001
+  confidence_estimation: unknown
+geographic_coverage:
+  countries: []
+  regions: []
+  coverage_notes: Imported from draft; infer from source/tool documentation before
+    production.
+implementation_notes:
+  suggested_language: Python
+  implementation_difficulty: unknown
+  steps: []
+  edge_cases: *id001
+integration:
+  compatible_with: []
+  alternatives: []
+  upstream_requirements: []
+  downstream_consumers: []
+runtime:
+  envelope_schema: component_runtime_result_v1
+  payload_schema: component_specific_payload_v1
+  output_artifact_types:
+  - solar_panel_detection
+  - obstruction_polygon_set
+validation:
+  test_inputs: []
+  expected_outputs: []
+  evaluation_metrics: []
+  benchmark_sources: []
+references:
+  papers: []
+  documentation:
+  - 'Panel-Segmentation GitHub: https://github.com/NREL/Panel-Segmentation'
+  - 'OSTI code record: https://www.osti.gov/servlets/purl/code-49010'
+  - 'NREL paper/report PDF: https://docs.nlr.gov/docs/fy23osti/82613.pdf'
+  repositories: []
+  datasets: []
+  websites: []
+draft_import:
+  source_file: components(1).json
+  original_id: id_nrel_panel_segmentation
+  original_category: research_pv_obstruction_detection
+  original_inputs:
+  - satellite/aerial imagery
+  - candidate roof/parcel context
+  - model/scripts configuration
+  original_outputs:
+  - solar panel masks/detections
+  - PV installation metadata
+  - roof-obstruction features
+  - quality diagnostics
+  original_limits_caveats: *id001
+  original_links:
+  - label: Panel-Segmentation GitHub
+    url: https://github.com/NREL/Panel-Segmentation
+  - label: OSTI code record
+    url: https://www.osti.gov/servlets/purl/code-49010
+  - label: NREL paper/report PDF
+    url: https://docs.nlr.gov/docs/fy23osti/82613.pdf
+tags:
+- research_pv_obstruction_detection
+- draft-import
+- research

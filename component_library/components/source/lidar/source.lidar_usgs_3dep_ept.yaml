@@ -1,14 +1,13 @@
 id: source.lidar_usgs_3dep_ept
 name: USGS 3DEP EPT LiDAR Access
-version: 0.1.0
+version: 0.4.0-draft-integrated
 component_kind: source
 category: elevation_lidar
 status: candidate
-summary: Fetch public USGS 3DEP LiDAR point-cloud data through EPT-compatible sources.
+summary: Fetch public point-cloud data around a building for roof-plane fitting.
 role: Retrieve cropped point-cloud data around a selected building for roof-plane
   fitting.
-purpose: Retrieve cropped point-cloud data around a selected building for roof-plane
-  fitting.
+purpose: Fetch public point-cloud data around a building for roof-plane fitting.
 artifact_contract:
   inputs:
   - artifact_type: selected_building
@@ -27,10 +26,16 @@ artifact_contract:
     constraints: []
 agent_contract:
   planning_priority: primary
-  agent_notes: Prefer EPT for small spatial queries. Log point density, CRS, acquisition
+  agent_notes: 'Prefer EPT for small spatial queries. Log point density, CRS, acquisition
     date, and source project.
+
+    Prefer EPT for small spatial queries. Log EPT source, point density, CRS, and
+    date.'
   preconditions: []
-  rejection_conditions: []
+  rejection_conditions:
+  - Coverage, point density, and dates vary
+  - Tree cover and stale data can dominate error
+  - Some raw LAZ resources may be requester-pays or have missing CRS
   automated_escalation_triggers: []
 sources_tools:
   free:
@@ -77,6 +82,9 @@ accuracy:
   - Tree canopy
   - Stale acquisition date
   - Wrong CRS
+  - Coverage, point density, and dates vary
+  - Tree cover and stale data can dominate error
+  - Some raw LAZ resources may be requester-pays or have missing CRS
   confidence_estimation: empirical
 geographic_coverage:
   countries:
@@ -120,6 +128,10 @@ references:
   papers: []
   documentation:
   - https://pdal.io/en/2.9.0/stages/readers.ept.html
+  - 'USGS 3DEP overview: https://www.usgs.gov/3d-elevation-program'
+  - 'USGS 3DEP LiDAR AWS Open Data: https://registry.opendata.aws/usgs-lidar/'
+  - 'PDAL readers.ept: https://pdal.io/en/2.9.0/stages/readers.ept.html'
+  - 'Entwine Point Tile format: https://entwine.io/entwine-point-tile.html'
   repositories: []
   datasets:
   - https://registry.opendata.aws/usgs-lidar/
@@ -131,3 +143,32 @@ tags:
 - ept
 - source
 - us
+- elevation_lidar
+- draft-import
+draft_import:
+  source_file: components(1).json
+  original_id: lidar_3dep_ept
+  original_category: elevation_lidar
+  original_inputs:
+  - building footprint/bounds in correct CRS
+  - EPT dataset URL or project index
+  - crop bounds/polygon
+  original_outputs:
+  - cropped LAS/LAZ/point array
+  - point_density
+  - classification_summary
+  - source_project
+  - lidar_date_if_available
+  original_limits_caveats:
+  - Coverage, point density, and dates vary
+  - Tree cover and stale data can dominate error
+  - Some raw LAZ resources may be requester-pays or have missing CRS
+  original_links:
+  - label: USGS 3DEP overview
+    url: https://www.usgs.gov/3d-elevation-program
+  - label: USGS 3DEP LiDAR AWS Open Data
+    url: https://registry.opendata.aws/usgs-lidar/
+  - label: PDAL readers.ept
+    url: https://pdal.io/en/2.9.0/stages/readers.ept.html
+  - label: Entwine Point Tile format
+    url: https://entwine.io/entwine-point-tile.html

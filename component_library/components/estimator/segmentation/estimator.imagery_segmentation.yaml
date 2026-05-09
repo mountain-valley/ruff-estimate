@@ -1,0 +1,136 @@
+id: estimator.imagery_segmentation
+name: Roof/building segmentation from imagery
+version: 0.3.0-imported-draft
+component_kind: estimator
+category: computer_vision
+status: candidate
+summary: Estimate roof footprint/mask from overhead imagery.
+role: Estimate roof footprint/mask from overhead imagery.
+purpose: Estimate roof footprint/mask from overhead imagery.
+artifact_contract:
+  inputs:
+  - artifact_type: orthophoto_image_chip
+    required: true
+    description: 'Canonicalized input artifact derived from draft inputs: [''orthophoto
+      tile'', ''geotransform/CRS'', ''optional existing footprint priors'', ''trained
+      model weights'']'
+    constraints: []
+  outputs:
+  - artifact_type: roof_segmentation_mask
+    required: true
+    description: 'Canonicalized output artifact derived from draft outputs: [''roof_mask_raster'',
+      ''roof_polygon'', ''mask_confidence'', ''occlusion_score'', ''segmentation_warnings'']'
+    constraints: []
+  - artifact_type: roof_footprint_polygon
+    required: false
+    description: 'Canonicalized output artifact derived from draft outputs: [''roof_mask_raster'',
+      ''roof_polygon'', ''mask_confidence'', ''occlusion_score'', ''segmentation_warnings'']'
+    constraints: []
+agent_contract:
+  planning_priority: optional
+  agent_notes: Use for footprint/facet boundaries, not as a standalone roof surface
+    area estimator unless pitch is known.
+  preconditions: []
+  rejection_conditions: &id001
+  - Imagery alone does not provide pitch/slope reliably
+  - Trees, shadows, solar panels, and roof color can cause errors
+  automated_escalation_triggers:
+  - Use automated fallback or cannot_estimate if this component is unavailable, blocked
+    by terms, or returns low quality.
+sources_tools:
+  free:
+  - OpenCV
+  - scikit-image
+  - PyTorch
+  - Segment Anything-style models
+  - SpaceNet-style datasets
+  paid:
+  - commercial high-res imagery
+  optional: []
+production:
+  allowed_in_production: unknown
+  allowed_in_commercial_product: unknown
+  requires_human_review: false
+  can_fail_closed: true
+  notes: Production suitability requires validation and terms review.
+commercialization:
+  implementation_strategy: reimplementation
+  license_status: unknown or source-dependent
+  terms_status: review_required
+  attribution_required: unknown
+  copyleft_or_sharealike_risk: unknown
+  paid_usage_required: true
+  notes: Imported from uploaded draft; complete commercial review before production.
+dependencies:
+  software: []
+  datasets: []
+  APIs: []
+  models: []
+  hardware: []
+cost:
+  money: paid_or_optional
+  compute: unknown
+  storage: unknown
+  latency: unknown
+accuracy:
+  reported_metrics: []
+  expected_error_modes: *id001
+  confidence_estimation: unknown
+geographic_coverage:
+  countries: []
+  regions: []
+  coverage_notes: Imported from draft; infer from source/tool documentation before
+    production.
+implementation_notes:
+  suggested_language: Python
+  implementation_difficulty: unknown
+  steps: []
+  edge_cases: *id001
+integration:
+  compatible_with: []
+  alternatives: []
+  upstream_requirements: []
+  downstream_consumers: []
+runtime:
+  envelope_schema: component_runtime_result_v1
+  payload_schema: component_specific_payload_v1
+  output_artifact_types:
+  - roof_segmentation_mask
+  - roof_footprint_polygon
+validation:
+  test_inputs: []
+  expected_outputs: []
+  evaluation_metrics: []
+  benchmark_sources: []
+references:
+  papers: []
+  documentation:
+  - 'SpaceNet open data AWS registry: https://registry.opendata.aws/spacenet/'
+  - 'Roboflow rooftop datasets search: https://universe.roboflow.com/search?q=class%3Arooftop'
+  repositories: []
+  datasets: []
+  websites: []
+draft_import:
+  source_file: components(1).json
+  original_id: imagery_segmentation
+  original_category: computer_vision
+  original_inputs:
+  - orthophoto tile
+  - geotransform/CRS
+  - optional existing footprint priors
+  - trained model weights
+  original_outputs:
+  - roof_mask_raster
+  - roof_polygon
+  - mask_confidence
+  - occlusion_score
+  - segmentation_warnings
+  original_limits_caveats: *id001
+  original_links:
+  - label: SpaceNet open data AWS registry
+    url: https://registry.opendata.aws/spacenet/
+  - label: Roboflow rooftop datasets search
+    url: https://universe.roboflow.com/search?q=class%3Arooftop
+tags:
+- computer_vision
+- draft-import

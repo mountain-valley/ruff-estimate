@@ -1,0 +1,129 @@
+id: transform.addr_normalize
+name: Address normalization and parsing
+version: 0.3.0-imported-draft
+component_kind: transformation
+category: address
+status: candidate
+summary: Convert messy user-provided addresses into structured address fields and
+  canonical strings.
+role: Convert messy user-provided addresses into structured address fields and canonical
+  strings.
+purpose: Convert messy user-provided addresses into structured address fields and
+  canonical strings.
+artifact_contract:
+  inputs:
+  - artifact_type: raw_address
+    required: true
+    description: 'Canonicalized input artifact derived from draft inputs: [''raw_address_string'',
+      ''optional city/state/zip hints'', ''country'']'
+    constraints: []
+  outputs:
+  - artifact_type: normalized_address
+    required: true
+    description: 'Canonicalized output artifact derived from draft outputs: [''normalized_address'',
+      ''address_parts'', ''parse_confidence'', ''warnings'']'
+    constraints: []
+agent_contract:
+  planning_priority: optional
+  agent_notes: Run before geocoding. Preserve the original address. Normalize but
+    do not destructively overwrite.
+  preconditions: []
+  rejection_conditions: &id001 []
+  automated_escalation_triggers:
+  - Use automated fallback or cannot_estimate if this component is unavailable, blocked
+    by terms, or returns low quality.
+sources_tools:
+  free:
+  - libpostal
+  - usaddress
+  - custom regex/rules
+  paid:
+  - Smarty
+  - Melissa
+  - Loqate
+  - Google Address Validation API
+  optional: []
+production:
+  allowed_in_production: unknown
+  allowed_in_commercial_product: unknown
+  requires_human_review: false
+  can_fail_closed: true
+  notes: Production suitability requires validation and terms review.
+commercialization:
+  implementation_strategy: reimplementation
+  license_status: unknown or source-dependent
+  terms_status: review_required
+  attribution_required: unknown
+  copyleft_or_sharealike_risk: unknown
+  paid_usage_required: true
+  notes: Imported from uploaded draft; complete commercial review before production.
+dependencies:
+  software: []
+  datasets: []
+  APIs: []
+  models: []
+  hardware: []
+cost:
+  money: paid_or_optional
+  compute: unknown
+  storage: unknown
+  latency: unknown
+accuracy:
+  reported_metrics: []
+  expected_error_modes: *id001
+  confidence_estimation: unknown
+geographic_coverage:
+  countries: []
+  regions: []
+  coverage_notes: Imported from draft; infer from source/tool documentation before
+    production.
+implementation_notes:
+  suggested_language: Python
+  implementation_difficulty: unknown
+  steps: []
+  edge_cases: *id001
+integration:
+  compatible_with: []
+  alternatives: []
+  upstream_requirements: []
+  downstream_consumers: []
+runtime:
+  envelope_schema: component_runtime_result_v1
+  payload_schema: component_specific_payload_v1
+  output_artifact_types:
+  - normalized_address
+validation:
+  test_inputs: []
+  expected_outputs: []
+  evaluation_metrics: []
+  benchmark_sources: []
+references:
+  papers: []
+  documentation:
+  - 'libpostal GitHub: https://github.com/openvenues/libpostal'
+  - 'usaddress GitHub: https://github.com/datamade/usaddress'
+  repositories: []
+  datasets: []
+  websites: []
+draft_import:
+  source_file: components(1).json
+  original_id: addr_normalize
+  original_category: address
+  original_inputs:
+  - raw_address_string
+  - optional city/state/zip hints
+  - country
+  original_outputs:
+  - normalized_address
+  - address_parts
+  - parse_confidence
+  - warnings
+  original_limits_caveats: *id001
+  original_links:
+  - label: libpostal GitHub
+    url: https://github.com/openvenues/libpostal
+  - label: usaddress GitHub
+    url: https://github.com/datamade/usaddress
+tags:
+- address
+- draft-import

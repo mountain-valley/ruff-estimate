@@ -1,12 +1,12 @@
 id: source.naip_imagery
 name: NAIP Aerial Imagery
-version: 0.1.0
+version: 0.4.0-draft-integrated
 component_kind: source
 category: imagery
 status: candidate
-summary: Free U.S. aerial imagery for segmentation and visual quality features.
+summary: Free U.S. aerial imagery for roof/footprint segmentation and visual QA.
 role: Retrieve georeferenced overhead imagery around the selected building.
-purpose: Retrieve georeferenced overhead imagery around the selected building.
+purpose: Free U.S. aerial imagery for roof/footprint segmentation and visual QA.
 artifact_contract:
   inputs:
   - artifact_type: building_search_bounds
@@ -21,16 +21,24 @@ artifact_contract:
     constraints: []
 agent_contract:
   planning_priority: primary
-  agent_notes: Use for segmentation, tree/occlusion signals, and overlays. Do not
+  agent_notes: 'Use for segmentation, tree/occlusion signals, and overlays. Do not
     infer pitch from NAIP alone unless paired with additional methods.
+
+    Good for QA, roof mask segmentation, vegetation detection using NIR, and manual-review
+    overlays.'
   preconditions: []
-  rejection_conditions: []
+  rejection_conditions:
+  - Leaf-on imagery can obscure roofs with trees
+  - Acquisition year varies
+  - Resolution may be insufficient for small roof details
   automated_escalation_triggers: []
 sources_tools:
   free:
   - USDA/NAIP
   - USGS NAIP ImageServer
   - Microsoft Planetary Computer NAIP
+  - USGS National Map NAIP ImageServer
+  - Google Earth Engine NAIP dataset
   paid: []
   optional: []
 production:
@@ -65,7 +73,10 @@ cost:
   latency: interactive_or_batch
 accuracy:
   reported_metrics: []
-  expected_error_modes: []
+  expected_error_modes:
+  - Leaf-on imagery can obscure roofs with trees
+  - Acquisition year varies
+  - Resolution may be insufficient for small roof details
   confidence_estimation: unknown
 geographic_coverage:
   countries: []
@@ -95,6 +106,10 @@ references:
   papers: []
   documentation:
   - https://catalog.data.gov/dataset/national-agriculture-imagery-program-naip-imagery
+  - 'NAIP Hub Site: https://naip-usdaonline.hub.arcgis.com/'
+  - 'NAIP data.gov entry: https://catalog.data.gov/dataset/national-agriculture-imagery-program-naip-imagery'
+  - 'USGS NAIP archive: https://www.usgs.gov/centers/eros/science/usgs-eros-archive-aerial-photography-national-agriculture-imagery-program-naip'
+  - 'USGS NAIP ImageServer: https://imagery.nationalmap.gov/arcgis/rest/services/USGSNAIPImagery/ImageServer'
   repositories: []
   datasets:
   - https://naip-usdaonline.hub.arcgis.com/
@@ -104,3 +119,31 @@ tags:
 - naip
 - source
 - us
+- draft-import
+draft_import:
+  source_file: components(1).json
+  original_id: naip_imagery
+  original_category: imagery
+  original_inputs:
+  - lat/lon or bounding box
+  - year/filter
+  - image service or STAC/catalog access
+  original_outputs:
+  - orthophoto tile/window
+  - RGB/NIR bands
+  - acquisition_year
+  - resolution
+  - cloud/tree cover indicators
+  original_limits_caveats:
+  - Leaf-on imagery can obscure roofs with trees
+  - Acquisition year varies
+  - Resolution may be insufficient for small roof details
+  original_links:
+  - label: NAIP Hub Site
+    url: https://naip-usdaonline.hub.arcgis.com/
+  - label: NAIP data.gov entry
+    url: https://catalog.data.gov/dataset/national-agriculture-imagery-program-naip-imagery
+  - label: USGS NAIP archive
+    url: https://www.usgs.gov/centers/eros/science/usgs-eros-archive-aerial-photography-national-agriculture-imagery-program-naip
+  - label: USGS NAIP ImageServer
+    url: https://imagery.nationalmap.gov/arcgis/rest/services/USGSNAIPImagery/ImageServer

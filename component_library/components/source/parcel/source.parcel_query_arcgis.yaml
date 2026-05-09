@@ -1,0 +1,141 @@
+id: source.parcel_query_arcgis
+name: County parcel query
+version: 0.3.0-imported-draft
+component_kind: source
+category: parcel
+status: candidate
+summary: Resolve geocode point to parcel polygon and parcel attributes.
+role: Resolve geocode point to parcel polygon and parcel attributes.
+purpose: Resolve geocode point to parcel polygon and parcel attributes.
+artifact_contract:
+  inputs:
+  - artifact_type: geocoded_point
+    required: true
+    description: 'Canonicalized input artifact derived from draft inputs: [''lat'',
+      ''lon'', ''ArcGIS parcel layer URL'', ''optional address/APN'']'
+    constraints: []
+  - artifact_type: source_catalog
+    required: false
+    description: 'Canonicalized input artifact derived from draft inputs: [''lat'',
+      ''lon'', ''ArcGIS parcel layer URL'', ''optional address/APN'']'
+    constraints: []
+  outputs:
+  - artifact_type: parcel_polygon
+    required: true
+    description: 'Canonicalized output artifact derived from draft outputs: [''parcel_polygon'',
+      ''APN_or_PIN'', ''owner_name_if_public'', ''site_address'', ''land_area'', ''jurisdiction'',
+      ''parcel_query_confidence'']'
+    constraints: []
+  - artifact_type: property_record
+    required: false
+    description: 'Canonicalized output artifact derived from draft outputs: [''parcel_polygon'',
+      ''APN_or_PIN'', ''owner_name_if_public'', ''site_address'', ''land_area'', ''jurisdiction'',
+      ''parcel_query_confidence'']'
+    constraints: []
+agent_contract:
+  planning_priority: optional
+  agent_notes: Use spatialRel=intersects for point-in-parcel. Store source URL and
+    query timestamp.
+  preconditions: []
+  rejection_conditions: &id001
+  - Parcel may contain multiple buildings
+  - Attributes and update frequency vary widely
+  - Ownership/contact fields may raise privacy/process concerns
+  automated_escalation_triggers:
+  - Use automated fallback or cannot_estimate if this component is unavailable, blocked
+    by terms, or returns low quality.
+sources_tools:
+  free:
+  - County GIS FeatureServer query
+  - state parcel aggregations
+  paid:
+  - Regrid
+  - ATTOM
+  - CoreLogic/Cotality
+  optional: []
+production:
+  allowed_in_production: unknown
+  allowed_in_commercial_product: unknown
+  requires_human_review: false
+  can_fail_closed: true
+  notes: Production suitability requires validation and terms review.
+commercialization:
+  implementation_strategy: api_call
+  license_status: unknown or source-dependent
+  terms_status: review_required
+  attribution_required: unknown
+  copyleft_or_sharealike_risk: unknown
+  paid_usage_required: true
+  notes: Imported from uploaded draft; complete commercial review before production.
+dependencies:
+  software: []
+  datasets: []
+  APIs: []
+  models: []
+  hardware: []
+cost:
+  money: paid_or_optional
+  compute: unknown
+  storage: unknown
+  latency: unknown
+accuracy:
+  reported_metrics: []
+  expected_error_modes: *id001
+  confidence_estimation: unknown
+geographic_coverage:
+  countries: []
+  regions: []
+  coverage_notes: Imported from draft; infer from source/tool documentation before
+    production.
+implementation_notes:
+  suggested_language: Python
+  implementation_difficulty: unknown
+  steps: []
+  edge_cases: *id001
+integration:
+  compatible_with: []
+  alternatives: []
+  upstream_requirements: []
+  downstream_consumers: []
+runtime:
+  envelope_schema: component_runtime_result_v1
+  payload_schema: component_specific_payload_v1
+  output_artifact_types:
+  - parcel_polygon
+  - property_record
+validation:
+  test_inputs: []
+  expected_outputs: []
+  evaluation_metrics: []
+  benchmark_sources: []
+references:
+  papers: []
+  documentation:
+  - 'ArcGIS Feature Service query operation: https://developers.arcgis.com/rest/services-reference/enterprise/query-feature-service/'
+  repositories: []
+  datasets: []
+  websites: []
+draft_import:
+  source_file: components(1).json
+  original_id: parcel_query_arcgis
+  original_category: parcel
+  original_inputs:
+  - lat
+  - lon
+  - ArcGIS parcel layer URL
+  - optional address/APN
+  original_outputs:
+  - parcel_polygon
+  - APN_or_PIN
+  - owner_name_if_public
+  - site_address
+  - land_area
+  - jurisdiction
+  - parcel_query_confidence
+  original_limits_caveats: *id001
+  original_links:
+  - label: ArcGIS Feature Service query operation
+    url: https://developers.arcgis.com/rest/services-reference/enterprise/query-feature-service/
+tags:
+- parcel
+- draft-import

@@ -1,0 +1,152 @@
+id: research.rid_roof_information_dataset
+name: RID roof information dataset
+version: 0.3.0-imported-draft
+component_kind: source
+category: research_dataset
+status: proposed
+summary: Dataset and code for semantic segmentation of roof segments and roof superstructures
+  for photovoltaic potential assessment.
+role: Dataset and code for semantic segmentation of roof segments and roof superstructures
+  for photovoltaic potential assessment.
+purpose: Dataset and code for semantic segmentation of roof segments and roof superstructures
+  for photovoltaic potential assessment.
+artifact_contract:
+  inputs:
+  - artifact_type: dataset_download
+    required: true
+    description: 'Canonicalized input artifact derived from draft inputs: [''aerial
+      images'', ''roof segment masks'', ''roof superstructure masks'', ''training/evaluation
+      scripts'']'
+    constraints: []
+  outputs:
+  - artifact_type: training_dataset
+    required: true
+    description: 'Canonicalized output artifact derived from draft outputs: [''roof
+      segment labels'', ''roof superstructure labels'', ''trained segmentation model
+      candidates'', ''PV/usable-area features'']'
+    constraints: []
+  - artifact_type: roof_segmentation_mask
+    required: false
+    description: 'Canonicalized output artifact derived from draft outputs: [''roof
+      segment labels'', ''roof superstructure labels'', ''trained segmentation model
+      candidates'', ''PV/usable-area features'']'
+    constraints: []
+  - artifact_type: obstruction_polygon_set
+    required: false
+    description: 'Canonicalized output artifact derived from draft outputs: [''roof
+      segment labels'', ''roof superstructure labels'', ''trained segmentation model
+      candidates'', ''PV/usable-area features'']'
+    constraints: []
+agent_contract:
+  planning_priority: research_reference
+  agent_notes: Use for roof segment/superstructure detection and usable-area correction.
+    Do not treat as a direct total roof area estimator.
+  preconditions: []
+  rejection_conditions: &id001
+  - Repository license is not MIT; prior search indicated LGPL-style licensing should
+    be reviewed
+  - Designed for roof segments/superstructures and PV potential, not exact total roof
+    surface area
+  - Dataset geography/domain may require adaptation
+  automated_escalation_triggers:
+  - Use automated fallback or cannot_estimate if this component is unavailable, blocked
+    by terms, or returns low quality.
+sources_tools:
+  free:
+  - TUMFTM/RID repository
+  - Remote Sensing RID paper
+  paid: []
+  optional: []
+production:
+  allowed_in_production: unknown
+  allowed_in_commercial_product: unknown
+  requires_human_review: false
+  can_fail_closed: true
+  notes: GPL/copyleft risk. Keep as reference-only unless license strategy supports
+    it.
+commercialization:
+  implementation_strategy: reference_only
+  license_status: GPL/copyleft or license-risk indicated by draft
+  terms_status: review_required
+  attribution_required: true
+  copyleft_or_sharealike_risk: high
+  paid_usage_required: false
+  notes: Do not import directly into a proprietary/permissive commercial codebase
+    without legal review.
+dependencies:
+  software: []
+  datasets: []
+  APIs: []
+  models: []
+  hardware: []
+cost:
+  money: free_or_unknown
+  compute: unknown
+  storage: unknown
+  latency: unknown
+accuracy:
+  reported_metrics: []
+  expected_error_modes: *id001
+  confidence_estimation: unknown
+geographic_coverage:
+  countries: []
+  regions: []
+  coverage_notes: Imported from draft; infer from source/tool documentation before
+    production.
+implementation_notes:
+  suggested_language: Python
+  implementation_difficulty: unknown
+  steps: []
+  edge_cases: *id001
+integration:
+  compatible_with: []
+  alternatives: []
+  upstream_requirements: []
+  downstream_consumers: []
+runtime:
+  envelope_schema: component_runtime_result_v1
+  payload_schema: component_specific_payload_v1
+  output_artifact_types:
+  - training_dataset
+  - roof_segmentation_mask
+  - obstruction_polygon_set
+validation:
+  test_inputs: []
+  expected_outputs: []
+  evaluation_metrics: []
+  benchmark_sources: []
+references:
+  papers: []
+  documentation:
+  - 'RID GitHub: https://github.com/TUMFTM/RID'
+  - 'RID paper: https://www.mdpi.com/2072-4292/14/10/2299'
+  - 'RID2 Zenodo dataset: https://zenodo.org/records/14062580'
+  repositories: []
+  datasets: []
+  websites: []
+draft_import:
+  source_file: components(1).json
+  original_id: id_rid_roof_information_dataset
+  original_category: research_dataset
+  original_inputs:
+  - aerial images
+  - roof segment masks
+  - roof superstructure masks
+  - training/evaluation scripts
+  original_outputs:
+  - roof segment labels
+  - roof superstructure labels
+  - trained segmentation model candidates
+  - PV/usable-area features
+  original_limits_caveats: *id001
+  original_links:
+  - label: RID GitHub
+    url: https://github.com/TUMFTM/RID
+  - label: RID paper
+    url: https://www.mdpi.com/2072-4292/14/10/2299
+  - label: RID2 Zenodo dataset
+    url: https://zenodo.org/records/14062580
+tags:
+- research_dataset
+- draft-import
+- research

@@ -1,0 +1,129 @@
+id: source.permit_records
+name: Permit and plan-record retrieval
+version: 0.3.0-imported-draft
+component_kind: source
+category: public_records
+status: candidate
+summary: Find remodel/addition/roof permits and sometimes plan drawings that reveal
+  roof geometry or data freshness.
+role: Find remodel/addition/roof permits and sometimes plan drawings that reveal roof
+  geometry or data freshness.
+purpose: Find remodel/addition/roof permits and sometimes plan drawings that reveal
+  roof geometry or data freshness.
+artifact_contract:
+  inputs:
+  - artifact_type: normalized_address
+    required: true
+    description: 'Canonicalized input artifact derived from draft inputs: [''address'',
+      ''parcel_id'', ''jurisdiction permit portal adapter'']'
+    constraints: []
+  - artifact_type: parcel_polygon
+    required: false
+    description: 'Canonicalized input artifact derived from draft inputs: [''address'',
+      ''parcel_id'', ''jurisdiction permit portal adapter'']'
+    constraints: []
+  outputs:
+  - artifact_type: permit_record_set
+    required: true
+    description: 'Canonicalized output artifact derived from draft outputs: [''permit_records'',
+      ''permit_dates'', ''work_description'', ''attachments/plans_if_public'', ''roof_replacement/addition
+      flags'']'
+    constraints: []
+agent_contract:
+  planning_priority: optional
+  agent_notes: 'Useful for data-date validation: if a major addition happened after
+    LiDAR/imagery, downweight old geometry.'
+  preconditions: []
+  rejection_conditions: &id001
+  - Access varies widely
+  - Some attachments require records requests
+  - Old/unpermitted work may be missing
+  automated_escalation_triggers:
+  - Use automated fallback or cannot_estimate if this component is unavailable, blocked
+    by terms, or returns low quality.
+sources_tools:
+  free:
+  - City/county permit portals
+  - public-record request systems
+  paid:
+  - permit-data aggregators
+  optional: []
+production:
+  allowed_in_production: unknown
+  allowed_in_commercial_product: unknown
+  requires_human_review: false
+  can_fail_closed: true
+  notes: Production suitability requires validation and terms review.
+commercialization:
+  implementation_strategy: api_call
+  license_status: unknown or source-dependent
+  terms_status: review_required
+  attribution_required: unknown
+  copyleft_or_sharealike_risk: unknown
+  paid_usage_required: true
+  notes: Imported from uploaded draft; complete commercial review before production.
+dependencies:
+  software: []
+  datasets: []
+  APIs: []
+  models: []
+  hardware: []
+cost:
+  money: paid_or_optional
+  compute: unknown
+  storage: unknown
+  latency: unknown
+accuracy:
+  reported_metrics: []
+  expected_error_modes: *id001
+  confidence_estimation: unknown
+geographic_coverage:
+  countries: []
+  regions: []
+  coverage_notes: Imported from draft; infer from source/tool documentation before
+    production.
+implementation_notes:
+  suggested_language: Python
+  implementation_difficulty: unknown
+  steps: []
+  edge_cases: *id001
+integration:
+  compatible_with: []
+  alternatives: []
+  upstream_requirements: []
+  downstream_consumers: []
+runtime:
+  envelope_schema: component_runtime_result_v1
+  payload_schema: component_specific_payload_v1
+  output_artifact_types:
+  - permit_record_set
+validation:
+  test_inputs: []
+  expected_outputs: []
+  evaluation_metrics: []
+  benchmark_sources: []
+references:
+  papers: []
+  documentation: []
+  repositories: []
+  datasets: []
+  websites: []
+draft_import:
+  source_file: components(1).json
+  original_id: permit_records
+  original_category: public_records
+  original_inputs:
+  - address
+  - parcel_id
+  - jurisdiction permit portal adapter
+  original_outputs:
+  - permit_records
+  - permit_dates
+  - work_description
+  - attachments/plans_if_public
+  - roof_replacement/addition flags
+  original_limits_caveats: *id001
+  original_links: []
+tags:
+- public_records
+- draft-import

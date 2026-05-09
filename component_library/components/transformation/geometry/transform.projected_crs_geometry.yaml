@@ -1,14 +1,13 @@
 id: transform.projected_crs_geometry
 name: Projected CRS Geometry Operations
-version: 0.1.0
+version: 0.4.0-draft-integrated
 component_kind: transformation
 category: geometry
 status: candidate
-summary: Reproject geometry before area, length, distance, and buffer operations.
+summary: Reproject geometries before computing area, length, distance, or buffer operations.
 role: Convert geometries into a suitable projected CRS and compute stable geometric
   features.
-purpose: Convert geometries into a suitable projected CRS and compute stable geometric
-  features.
+purpose: Reproject geometries before computing area, length, distance, or buffer operations.
 artifact_contract:
   inputs:
   - artifact_type: selected_building
@@ -23,10 +22,15 @@ artifact_contract:
     constraints: []
 agent_contract:
   planning_priority: primary
-  agent_notes: Never compute roof area from coordinates in degrees. Local UTM is usually
-    acceptable for one property.
+  agent_notes: 'Never compute roof area from coordinates in degrees. Local UTM is
+    usually acceptable for one property.
+
+    For one house, local UTM via estimate_utm_crs is usually fine. State Plane may
+    be better if local data uses it.'
   preconditions: []
-  rejection_conditions: []
+  rejection_conditions:
+  - Do not compute area in EPSG:4326 degrees
+  - Web Mercator is convenient for maps but not generally ideal for accurate area
   automated_escalation_triggers: []
 sources_tools:
   free:
@@ -65,7 +69,9 @@ cost:
   latency: interactive
 accuracy:
   reported_metrics: []
-  expected_error_modes: []
+  expected_error_modes:
+  - Do not compute area in EPSG:4326 degrees
+  - Web Mercator is convenient for maps but not generally ideal for accurate area
   confidence_estimation: unknown
 geographic_coverage:
   countries: []
@@ -96,6 +102,9 @@ references:
   documentation:
   - https://geopandas.org/en/stable/docs/user_guide/projections.html
   - https://geopandas.org/en/stable/docs/reference/api/geopandas.GeoDataFrame.estimate_utm_crs.html
+  - 'GeoPandas estimate_utm_crs: https://geopandas.org/en/stable/docs/reference/api/geopandas.GeoDataFrame.estimate_utm_crs.html'
+  - 'GeoDataFrame.to_crs: https://geopandas.org/en/stable/docs/reference/api/geopandas.GeoDataFrame.to_crs.html'
+  - 'GeoPandas CRS guide: https://geopandas.org/en/stable/docs/user_guide/projections.html'
   repositories: []
   datasets: []
   websites: []
@@ -103,3 +112,26 @@ tags:
 - geometry
 - crs
 - area
+- draft-import
+draft_import:
+  source_file: components(1).json
+  original_id: projected_crs_area
+  original_category: geometry
+  original_inputs:
+  - geometry with known CRS
+  - target CRS choice
+  original_outputs:
+  - geometry_projected
+  - area_m2_or_ft2
+  - length_m_or_ft
+  - projection_metadata
+  original_limits_caveats:
+  - Do not compute area in EPSG:4326 degrees
+  - Web Mercator is convenient for maps but not generally ideal for accurate area
+  original_links:
+  - label: GeoPandas estimate_utm_crs
+    url: https://geopandas.org/en/stable/docs/reference/api/geopandas.GeoDataFrame.estimate_utm_crs.html
+  - label: GeoDataFrame.to_crs
+    url: https://geopandas.org/en/stable/docs/reference/api/geopandas.GeoDataFrame.to_crs.html
+  - label: GeoPandas CRS guide
+    url: https://geopandas.org/en/stable/docs/user_guide/projections.html

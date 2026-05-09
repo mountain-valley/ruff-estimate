@@ -1,0 +1,137 @@
+id: source.assessor_records
+name: County assessor/property record retrieval
+version: 0.3.0-imported-draft
+component_kind: source
+category: public_records
+status: candidate
+summary: Retrieve property attributes and, where available, building sketches/roof
+  attributes.
+role: Retrieve property attributes and, where available, building sketches/roof attributes.
+purpose: Retrieve property attributes and, where available, building sketches/roof
+  attributes.
+artifact_contract:
+  inputs:
+  - artifact_type: normalized_address
+    required: true
+    description: 'Canonicalized input artifact derived from draft inputs: [''address'',
+      ''parcel_id/APN'', ''county adapter'']'
+    constraints: []
+  - artifact_type: parcel_polygon
+    required: false
+    description: 'Canonicalized input artifact derived from draft inputs: [''address'',
+      ''parcel_id/APN'', ''county adapter'']'
+    constraints: []
+  outputs:
+  - artifact_type: property_record
+    required: true
+    description: 'Canonicalized output artifact derived from draft outputs: [''living_area'',
+      ''stories'', ''year_built'', ''garage_area'', ''basement_area'', ''property_card'',
+      ''building_sketch'', ''roof_material/type optional'']'
+    constraints: []
+agent_contract:
+  planning_priority: optional
+  agent_notes: Good for cross-checking selected footprint and stories; do not treat
+    living area as roof area.
+  preconditions: []
+  rejection_conditions: &id001
+  - Definitions of living area vary
+  - Sketch availability varies
+  - HTML/PDF scraping is brittle
+  automated_escalation_triggers:
+  - Use automated fallback or cannot_estimate if this component is unavailable, blocked
+    by terms, or returns low quality.
+sources_tools:
+  free:
+  - County assessor websites
+  - ArcGIS/public portals
+  - PDF/HTML parsers
+  paid:
+  - ATTOM
+  - CoreLogic/Cotality
+  - Regrid enrichments
+  optional: []
+production:
+  allowed_in_production: unknown
+  allowed_in_commercial_product: unknown
+  requires_human_review: false
+  can_fail_closed: true
+  notes: Production suitability requires validation and terms review.
+commercialization:
+  implementation_strategy: api_call
+  license_status: unknown or source-dependent
+  terms_status: review_required
+  attribution_required: unknown
+  copyleft_or_sharealike_risk: unknown
+  paid_usage_required: true
+  notes: Imported from uploaded draft; complete commercial review before production.
+dependencies:
+  software: []
+  datasets: []
+  APIs: []
+  models: []
+  hardware: []
+cost:
+  money: paid_or_optional
+  compute: unknown
+  storage: unknown
+  latency: unknown
+accuracy:
+  reported_metrics: []
+  expected_error_modes: *id001
+  confidence_estimation: unknown
+geographic_coverage:
+  countries: []
+  regions: []
+  coverage_notes: Imported from draft; infer from source/tool documentation before
+    production.
+implementation_notes:
+  suggested_language: Python
+  implementation_difficulty: unknown
+  steps: []
+  edge_cases: *id001
+integration:
+  compatible_with: []
+  alternatives: []
+  upstream_requirements: []
+  downstream_consumers: []
+runtime:
+  envelope_schema: component_runtime_result_v1
+  payload_schema: component_specific_payload_v1
+  output_artifact_types:
+  - property_record
+validation:
+  test_inputs: []
+  expected_outputs: []
+  evaluation_metrics: []
+  benchmark_sources: []
+references:
+  papers: []
+  documentation:
+  - 'Example: Cook County record cards: https://www.cookcountyassessor.com/records-directory'
+  repositories: []
+  datasets: []
+  websites: []
+draft_import:
+  source_file: components(1).json
+  original_id: assessor_records
+  original_category: public_records
+  original_inputs:
+  - address
+  - parcel_id/APN
+  - county adapter
+  original_outputs:
+  - living_area
+  - stories
+  - year_built
+  - garage_area
+  - basement_area
+  - property_card
+  - building_sketch
+  - roof_material/type optional
+  original_limits_caveats: *id001
+  original_links:
+  - label: 'Example: Cook County record cards'
+    url: https://www.cookcountyassessor.com/records-directory
+tags:
+- public_records
+- draft-import

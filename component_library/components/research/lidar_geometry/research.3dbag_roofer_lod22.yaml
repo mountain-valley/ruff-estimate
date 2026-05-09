@@ -1,0 +1,136 @@
+id: research.3dbag_roofer_lod22
+name: 3DBAG Roofer LoD2.2 reconstruction
+version: 0.3.0-imported-draft
+component_kind: estimator
+category: research_lidar_geometry_optional_gpl
+status: proposed
+summary: Automatic LoD2.2 building reconstruction from a point cloud and 2D roofprint
+  polygon; useful as a technical reference or optional GPL-compatible component.
+role: Automatic LoD2.2 building reconstruction from a point cloud and 2D roofprint
+  polygon; useful as a technical reference or optional GPL-compatible component.
+purpose: Automatic LoD2.2 building reconstruction from a point cloud and 2D roofprint
+  polygon; useful as a technical reference or optional GPL-compatible component.
+artifact_contract:
+  inputs:
+  - artifact_type: lidar_point_cloud
+    required: true
+    description: 'Canonicalized input artifact derived from draft inputs: [''point
+      cloud'', ''2D roofprint polygon'', ''reconstruction parameters'']'
+    constraints: []
+  - artifact_type: roof_footprint_polygon
+    required: false
+    description: 'Canonicalized input artifact derived from draft inputs: [''point
+      cloud'', ''2D roofprint polygon'', ''reconstruction parameters'']'
+    constraints: []
+  outputs:
+  - artifact_type: lod2_building_model
+    required: true
+    description: 'Canonicalized output artifact derived from draft outputs: [''LoD1.2/LoD1.3/LoD2.2
+      building model'', ''roof surfaces'', ''mesh/model output'']'
+    constraints: []
+  - artifact_type: roof_plane_set
+    required: false
+    description: 'Canonicalized output artifact derived from draft outputs: [''LoD1.2/LoD1.3/LoD2.2
+      building model'', ''roof surfaces'', ''mesh/model output'']'
+    constraints: []
+agent_contract:
+  planning_priority: research_reference
+  agent_notes: Optional GPL branch/reference for LoD2 reconstruction. Do not mix into
+    MIT-only codebase without license review.
+  preconditions: []
+  rejection_conditions: &id001
+  - GPL-3.0 license; may be incompatible with permissive/proprietary distribution
+  - Requires roofprint polygon and point cloud
+  - May be best treated as reference unless GPL use is acceptable
+  automated_escalation_triggers:
+  - Use automated fallback or cannot_estimate if this component is unavailable, blocked
+    by terms, or returns low quality.
+sources_tools:
+  free:
+  - 3DBAG Roofer
+  paid: []
+  optional: []
+production:
+  allowed_in_production: unknown
+  allowed_in_commercial_product: unknown
+  requires_human_review: false
+  can_fail_closed: true
+  notes: GPL/copyleft risk. Keep as reference-only unless license strategy supports
+    it.
+commercialization:
+  implementation_strategy: reference_only
+  license_status: GPL/copyleft or license-risk indicated by draft
+  terms_status: review_required
+  attribution_required: true
+  copyleft_or_sharealike_risk: high
+  paid_usage_required: false
+  notes: Do not import directly into a proprietary/permissive commercial codebase
+    without legal review.
+dependencies:
+  software: []
+  datasets: []
+  APIs: []
+  models: []
+  hardware: []
+cost:
+  money: free_or_unknown
+  compute: unknown
+  storage: unknown
+  latency: unknown
+accuracy:
+  reported_metrics: []
+  expected_error_modes: *id001
+  confidence_estimation: unknown
+geographic_coverage:
+  countries: []
+  regions: []
+  coverage_notes: Imported from draft; infer from source/tool documentation before
+    production.
+implementation_notes:
+  suggested_language: Python
+  implementation_difficulty: unknown
+  steps: []
+  edge_cases: *id001
+integration:
+  compatible_with: []
+  alternatives: []
+  upstream_requirements: []
+  downstream_consumers: []
+runtime:
+  envelope_schema: component_runtime_result_v1
+  payload_schema: component_specific_payload_v1
+  output_artifact_types:
+  - lod2_building_model
+  - roof_plane_set
+validation:
+  test_inputs: []
+  expected_outputs: []
+  evaluation_metrics: []
+  benchmark_sources: []
+references:
+  papers: []
+  documentation:
+  - '3DBAG Roofer GitHub: https://github.com/3DBAG/roofer'
+  repositories: []
+  datasets: []
+  websites: []
+draft_import:
+  source_file: components(1).json
+  original_id: id_3dbag_roofer_lod22
+  original_category: research_lidar_geometry_optional_gpl
+  original_inputs:
+  - point cloud
+  - 2D roofprint polygon
+  - reconstruction parameters
+  original_outputs:
+  - LoD1.2/LoD1.3/LoD2.2 building model
+  - roof surfaces
+  - mesh/model output
+  original_limits_caveats: *id001
+  original_links:
+  - label: 3DBAG Roofer GitHub
+    url: https://github.com/3DBAG/roofer
+tags:
+- research_lidar_geometry_optional_gpl
+- draft-import
+- research

@@ -1,8 +1,692 @@
 {
-  "version": "0.3.0",
+  "version": "0.4.0-draft-import",
   "created": "2026-05-09",
-  "description": "Compact agent-facing component registry generated from canonical component YAML files.",
+  "description": "Compact agent-facing registry generated from canonical component YAML files after uploaded-draft import.",
   "components": [
+    {
+      "id": "dev.manual_labeling_workbench",
+      "name": "Development-Only Manual Labeling Workbench",
+      "component_kind": "development_only",
+      "category": "development_only",
+      "role": "Support dataset creation, debugging, and validation during development.",
+      "inputs": [
+        "orthophoto_image_chip",
+        "lidar_point_cloud"
+      ],
+      "outputs": [
+        "quality_report"
+      ],
+      "planning_priority": "development_only",
+      "production_allowed": false,
+      "commercial_allowed": false,
+      "requires_human_review": false,
+      "payload_schema": "development_label_v1",
+      "free_sources_tools": [
+        "QGIS",
+        "Leaflet",
+        "Jupyter",
+        "GeoJSON editors",
+        "Leaflet/MapLibre web map",
+        "Jupyter notebooks"
+      ],
+      "paid_sources_tools": [
+        "Mapbox/Google basemaps optional",
+        "Mapbox/Google basemap tiles if desired"
+      ],
+      "agent_notes": "Never include in production pipeline. Useful for labels, QA, and failure analysis.\nEssential for bootstrapping validation labels and preventing confident failures.",
+      "canonical_path": "components/development_only/dev.manual_labeling_workbench.yaml"
+    },
+    {
+      "id": "estimator.dsm_slope_area",
+      "name": "DSM/raster slope roof-area estimator",
+      "component_kind": "estimator",
+      "category": "geometry_estimation",
+      "role": "Estimate roof area from a digital surface model clipped to roof footprint/mask.",
+      "inputs": [
+        "dsm_raster",
+        "selected_building"
+      ],
+      "outputs": [
+        "roof_area_estimate",
+        "quality_report"
+      ],
+      "planning_priority": "optional",
+      "production_allowed": "unknown",
+      "commercial_allowed": "unknown",
+      "requires_human_review": false,
+      "payload_schema": "roof_area_estimate_v1",
+      "free_sources_tools": [
+        "rasterio",
+        "richdem/GDAL",
+        "USGS DEM/DSM if available"
+      ],
+      "paid_sources_tools": [
+        "commercial DSM providers"
+      ],
+      "agent_notes": "Useful if a high-resolution DSM exists; otherwise prefer point-cloud plane fitting.",
+      "canonical_path": "components/estimator/roof_area/estimator.dsm_slope_area.yaml"
+    },
+    {
+      "id": "estimator.footprint_pitch_area",
+      "name": "Footprint \u00d7 Pitch Area Estimator",
+      "component_kind": "estimator",
+      "category": "roof_area",
+      "role": "Produce an approximate roof surface area estimate when detailed 3D geometry is unavailable.",
+      "inputs": [
+        "selected_building",
+        "pitch_estimate"
+      ],
+      "outputs": [
+        "roof_area_estimate"
+      ],
+      "planning_priority": "fallback",
+      "production_allowed": true,
+      "commercial_allowed": true,
+      "requires_human_review": false,
+      "payload_schema": "roof_area_estimate_v1",
+      "free_sources_tools": [
+        "GeoPandas",
+        "Shapely",
+        "simple math",
+        "GeoPandas/Shapely"
+      ],
+      "paid_sources_tools": [],
+      "agent_notes": "Keep uncertainty wide unless pitch is measured. Useful sanity-check baseline even when better estimators exist.\nBaseline fallback. Keep uncertainty wide unless pitch is observed.",
+      "canonical_path": "components/estimator/roof_area/estimator.footprint_pitch_area.yaml"
+    },
+    {
+      "id": "estimator.roof_plane_fit_lidar",
+      "name": "LiDAR Roof-Plane Area Estimator",
+      "component_kind": "estimator",
+      "category": "roof_area",
+      "role": "Produce a quantitative roof-area estimate from a selected building and LiDAR point cloud.",
+      "inputs": [
+        "lidar_point_cloud",
+        "selected_building"
+      ],
+      "outputs": [
+        "roof_area_estimate"
+      ],
+      "planning_priority": "primary",
+      "production_allowed": true,
+      "commercial_allowed": true,
+      "requires_human_review": false,
+      "payload_schema": "roof_area_estimate_v1",
+      "free_sources_tools": [
+        "PDAL",
+        "laspy",
+        "NumPy",
+        "scikit-learn RANSAC",
+        "numpy",
+        "shapely/geopandas"
+      ],
+      "paid_sources_tools": [],
+      "agent_notes": "Estimator component: returns area_ft2 and uncertainty. Reject if point density/residuals fail quality gates.\nCore formula: area_xy * sqrt(1 + a^2 + b^2) for plane z=ax+by+c.",
+      "canonical_path": "components/estimator/roof_area/estimator.roof_plane_fit_lidar.yaml"
+    },
+    {
+      "id": "estimator.imagery_segmentation",
+      "name": "Roof/building segmentation from imagery",
+      "component_kind": "estimator",
+      "category": "computer_vision",
+      "role": "Estimate roof footprint/mask from overhead imagery.",
+      "inputs": [
+        "orthophoto_image_chip"
+      ],
+      "outputs": [
+        "roof_segmentation_mask",
+        "roof_footprint_polygon"
+      ],
+      "planning_priority": "optional",
+      "production_allowed": "unknown",
+      "commercial_allowed": "unknown",
+      "requires_human_review": false,
+      "payload_schema": "component_specific_payload_v1",
+      "free_sources_tools": [
+        "OpenCV",
+        "scikit-image",
+        "PyTorch",
+        "Segment Anything-style models",
+        "SpaceNet-style datasets"
+      ],
+      "paid_sources_tools": [
+        "commercial high-res imagery"
+      ],
+      "agent_notes": "Use for footprint/facet boundaries, not as a standalone roof surface area estimator unless pitch is known.",
+      "canonical_path": "components/estimator/segmentation/estimator.imagery_segmentation.yaml"
+    },
+    {
+      "id": "fusion.roof_area_moe",
+      "name": "Roof Area Mixture-of-Experts Fusion",
+      "component_kind": "fusion",
+      "category": "model_combination",
+      "role": "Fuse independent area estimates or choose the most reliable estimator under automated rules.",
+      "inputs": [
+        "roof_area_estimate",
+        "quality_report"
+      ],
+      "outputs": [
+        "fused_roof_area_estimate"
+      ],
+      "planning_priority": "primary",
+      "production_allowed": true,
+      "commercial_allowed": true,
+      "requires_human_review": false,
+      "payload_schema": "roof_area_estimate_v1",
+      "free_sources_tools": [
+        "scikit-learn optional",
+        "custom rules",
+        "scikit-learn",
+        "xgboost/lightgbm optional"
+      ],
+      "paid_sources_tools": [],
+      "agent_notes": "Weighted averaging can be worse than selecting the best expert. Start rule-based; calibrate only with ground truth.\nStart rule-based; later train/calibrate weights using validation roof reports or manual measurements.",
+      "canonical_path": "components/fusion/fusion.roof_area_moe.yaml"
+    },
+    {
+      "id": "product_decision.automated_return_policy",
+      "name": "Automated Return / Cannot-Estimate Policy",
+      "component_kind": "product_decision",
+      "category": "product_decision",
+      "role": "Replace manual review with fully automated product decisions.",
+      "inputs": [
+        "fused_roof_area_estimate",
+        "quality_report"
+      ],
+      "outputs": [
+        "product_decision"
+      ],
+      "planning_priority": "primary",
+      "production_allowed": true,
+      "commercial_allowed": true,
+      "requires_human_review": false,
+      "payload_schema": "product_decision_v1",
+      "free_sources_tools": [
+        "custom rules"
+      ],
+      "paid_sources_tools": [],
+      "agent_notes": "No manual review. If confidence is inadequate, return cannot_estimate or trigger automated fallback sources.",
+      "canonical_path": "components/product_decision/product_decision.automated_return_policy.yaml"
+    },
+    {
+      "id": "quality.lidar_quality_assessor",
+      "name": "LiDAR Quality Assessor",
+      "component_kind": "quality_assessor",
+      "category": "quality",
+      "role": "Score point density, date, vegetation contamination, CRS confidence, and fit suitability.",
+      "inputs": [
+        "lidar_point_cloud"
+      ],
+      "outputs": [
+        "quality_report"
+      ],
+      "planning_priority": "primary",
+      "production_allowed": true,
+      "commercial_allowed": true,
+      "requires_human_review": false,
+      "payload_schema": "quality_report_v1",
+      "free_sources_tools": [
+        "NumPy",
+        "PDAL",
+        "laspy"
+      ],
+      "paid_sources_tools": [],
+      "agent_notes": "Low quality should trigger automated fallback or cannot-estimate, not manual review.",
+      "canonical_path": "components/quality_assessor/quality.lidar_quality_assessor.yaml"
+    },
+    {
+      "id": "research.rid_roof_information_dataset",
+      "name": "RID roof information dataset",
+      "component_kind": "source",
+      "category": "research_dataset",
+      "role": "Dataset and code for semantic segmentation of roof segments and roof superstructures for photovoltaic potential assessment.",
+      "inputs": [
+        "dataset_download"
+      ],
+      "outputs": [
+        "training_dataset",
+        "roof_segmentation_mask",
+        "obstruction_polygon_set"
+      ],
+      "planning_priority": "research_reference",
+      "production_allowed": "unknown",
+      "commercial_allowed": "unknown",
+      "requires_human_review": false,
+      "payload_schema": "component_specific_payload_v1",
+      "free_sources_tools": [
+        "TUMFTM/RID repository",
+        "Remote Sensing RID paper"
+      ],
+      "paid_sources_tools": [],
+      "agent_notes": "Use for roof segment/superstructure detection and usable-area correction. Do not treat as a direct total roof area estimator.",
+      "canonical_path": "components/research/datasets/research.rid_roof_information_dataset.yaml"
+    },
+    {
+      "id": "research.roof3d_gpub_dataset",
+      "name": "ROOF3D / GPUB roof-plane dataset",
+      "component_kind": "source",
+      "category": "research_dataset",
+      "role": "Dataset/resource for individual building roof-plane and building-section detection; useful for training/evaluating RGB+DSM roof-plane instance segmentation.",
+      "inputs": [
+        "dataset_download"
+      ],
+      "outputs": [
+        "training_dataset",
+        "benchmark_dataset"
+      ],
+      "planning_priority": "research_reference",
+      "production_allowed": "unknown",
+      "commercial_allowed": "unknown",
+      "requires_human_review": false,
+      "payload_schema": "component_specific_payload_v1",
+      "free_sources_tools": [
+        "GPUB GitHub repository",
+        "ROOF3D paper",
+        "open geodata sources referenced by dataset"
+      ],
+      "paid_sources_tools": [],
+      "agent_notes": "Use as a training/evaluation source for roof-plane instance segmentation. Track license separately from code licenses.",
+      "canonical_path": "components/research/datasets/research.roof3d_gpub_dataset.yaml"
+    },
+    {
+      "id": "research.automatic_roof_plane_extraction",
+      "name": "Automatic Roof Plane Extraction from aerial images",
+      "component_kind": "estimator",
+      "category": "research_imagery_geometry_optional",
+      "role": "Research repository/framework for extracting inner roof planes from aerial images and generating LoD2 3D models.",
+      "inputs": [
+        "orthophoto_image_chip",
+        "roof_footprint_polygon"
+      ],
+      "outputs": [
+        "roof_plane_set",
+        "lod2_building_model"
+      ],
+      "planning_priority": "research_reference",
+      "production_allowed": "unknown",
+      "commercial_allowed": "unknown",
+      "requires_human_review": false,
+      "payload_schema": "component_specific_payload_v1",
+      "free_sources_tools": [
+        "Automatic_Roof_Plane_Extraction repository"
+      ],
+      "paid_sources_tools": [],
+      "agent_notes": "Useful as an algorithmic reference for imagery-based roof-plane delineation, especially as a comparator to PLANES4LOD2-style fusion.",
+      "canonical_path": "components/research/imagery_geometry/research.automatic_roof_plane_extraction.yaml"
+    },
+    {
+      "id": "research.rooftop_unet_segmentation_baseline",
+      "name": "MIT U-Net rooftop segmentation baseline",
+      "component_kind": "estimator",
+      "category": "research_imagery_segmentation",
+      "role": "MIT-licensed baseline repository for rooftop detection/segmentation from satellite imagery using U-Net-style image segmentation.",
+      "inputs": [
+        "orthophoto_image_chip"
+      ],
+      "outputs": [
+        "roof_segmentation_mask",
+        "roof_footprint_polygon"
+      ],
+      "planning_priority": "research_reference",
+      "production_allowed": "unknown",
+      "commercial_allowed": "unknown",
+      "requires_human_review": false,
+      "payload_schema": "component_specific_payload_v1",
+      "free_sources_tools": [
+        "abhirup-ghosh rooftop U-Net repository",
+        "PyTorch/Keras-style CV stack"
+      ],
+      "paid_sources_tools": [],
+      "agent_notes": "Good simple baseline for roof-mask extraction. Use as an imagery expert and compare against footprint/parcel data.",
+      "canonical_path": "components/research/imagery_segmentation/research.rooftop_unet_segmentation_baseline.yaml"
+    },
+    {
+      "id": "research.3dbag_roofer_lod22",
+      "name": "3DBAG Roofer LoD2.2 reconstruction",
+      "component_kind": "estimator",
+      "category": "research_lidar_geometry_optional_gpl",
+      "role": "Automatic LoD2.2 building reconstruction from a point cloud and 2D roofprint polygon; useful as a technical reference or optional GPL-compatible component.",
+      "inputs": [
+        "lidar_point_cloud",
+        "roof_footprint_polygon"
+      ],
+      "outputs": [
+        "lod2_building_model",
+        "roof_plane_set"
+      ],
+      "planning_priority": "research_reference",
+      "production_allowed": "unknown",
+      "commercial_allowed": "unknown",
+      "requires_human_review": false,
+      "payload_schema": "component_specific_payload_v1",
+      "free_sources_tools": [
+        "3DBAG Roofer"
+      ],
+      "paid_sources_tools": [],
+      "agent_notes": "Optional GPL branch/reference for LoD2 reconstruction. Do not mix into MIT-only codebase without license review.",
+      "canonical_path": "components/research/lidar_geometry/research.3dbag_roofer_lod22.yaml"
+    },
+    {
+      "id": "research.point2building_mesh_reconstruction",
+      "name": "Point2Building LiDAR mesh reconstruction",
+      "component_kind": "estimator",
+      "category": "research_lidar_geometry",
+      "role": "Learning-based method to reconstruct buildings as 3D polygonal meshes from airborne LiDAR point clouds; potentially useful as a full-building mesh expert.",
+      "inputs": [
+        "lidar_point_cloud",
+        "selected_building"
+      ],
+      "outputs": [
+        "building_mesh",
+        "roof_area_estimate"
+      ],
+      "planning_priority": "research_reference",
+      "production_allowed": "unknown",
+      "commercial_allowed": "unknown",
+      "requires_human_review": false,
+      "payload_schema": "roof_area_estimate_v1",
+      "free_sources_tools": [
+        "Point2Building GitHub repository",
+        "PyTorch-style ML stack"
+      ],
+      "paid_sources_tools": [],
+      "agent_notes": "Candidate advanced expert for complex roofs. Use as an optional comparator to Point2Roof and classical plane fitting.",
+      "canonical_path": "components/research/lidar_geometry/research.point2building_mesh_reconstruction.yaml"
+    },
+    {
+      "id": "research.point2roof_lidar_reconstruction",
+      "name": "Point2Roof LiDAR roof reconstruction",
+      "component_kind": "estimator",
+      "category": "research_lidar_geometry",
+      "role": "End-to-end research implementation for reconstructing 3D roof wireframes/models from airborne LiDAR point clouds; candidate high-end LiDAR expert for roof surface-area estimation.",
+      "inputs": [
+        "lidar_point_cloud",
+        "selected_building"
+      ],
+      "outputs": [
+        "roof_wireframe",
+        "roof_plane_set",
+        "roof_area_estimate"
+      ],
+      "planning_priority": "research_reference",
+      "production_allowed": "unknown",
+      "commercial_allowed": "unknown",
+      "requires_human_review": false,
+      "payload_schema": "roof_area_estimate_v1",
+      "free_sources_tools": [
+        "Point2Roof PyTorch implementation",
+        "PyTorch",
+        "NumPy",
+        "point-cloud preprocessing tools"
+      ],
+      "paid_sources_tools": [],
+      "agent_notes": "Use as the high-end LiDAR geometry expert. Run alongside simpler RANSAC/plane-fit estimates and compare disagreement before trusting it.",
+      "canonical_path": "components/research/lidar_geometry/research.point2roof_lidar_reconstruction.yaml"
+    },
+    {
+      "id": "research.roof_plane_segmentation_lidar",
+      "name": "Research roof-plane segmentation from airborne LiDAR",
+      "component_kind": "estimator",
+      "category": "research_lidar_geometry",
+      "role": "Classical roof-plane segmentation method using hierarchical clustering, region growing, and boundary relabeling for airborne LiDAR roof points.",
+      "inputs": [
+        "lidar_point_cloud",
+        "selected_building"
+      ],
+      "outputs": [
+        "roof_plane_set",
+        "quality_report"
+      ],
+      "planning_priority": "research_reference",
+      "production_allowed": "unknown",
+      "commercial_allowed": "unknown",
+      "requires_human_review": false,
+      "payload_schema": "component_specific_payload_v1",
+      "free_sources_tools": [
+        "Reference paper algorithm",
+        "GitHub source code if license review passes",
+        "PDAL/laspy/scikit-learn style reimplementation"
+      ],
+      "paid_sources_tools": [],
+      "agent_notes": "Good template for a transparent, non-neural LiDAR plane expert. Prefer reimplementation unless the code license is explicitly acceptable.",
+      "canonical_path": "components/research/lidar_geometry/research.roof_plane_segmentation_lidar.yaml"
+    },
+    {
+      "id": "research.nrel_panel_segmentation",
+      "name": "NREL Panel-Segmentation",
+      "component_kind": "estimator",
+      "category": "research_pv_obstruction_detection",
+      "role": "MIT-licensed computer-vision package for detecting, locating, and characterizing solar PV installations from satellite and aerial imagery.",
+      "inputs": [
+        "orthophoto_image_chip"
+      ],
+      "outputs": [
+        "solar_panel_detection",
+        "obstruction_polygon_set"
+      ],
+      "planning_priority": "research_reference",
+      "production_allowed": "unknown",
+      "commercial_allowed": "unknown",
+      "requires_human_review": false,
+      "payload_schema": "component_specific_payload_v1",
+      "free_sources_tools": [
+        "NREL Panel-Segmentation",
+        "Python CV/ML stack"
+      ],
+      "paid_sources_tools": [],
+      "agent_notes": "Optional obstruction expert for solar panels. Feed detections into usable-area estimates and warning flags.",
+      "canonical_path": "components/research/obstruction_detection/research.nrel_panel_segmentation.yaml"
+    },
+    {
+      "id": "research.planes4lod2_rgb_dsm",
+      "name": "PLANES4LOD2 RGB+DSM LoD2 reconstruction",
+      "component_kind": "estimator",
+      "category": "research_rgb_dsm_geometry",
+      "role": "Depth-attention FCN approach that predicts building sections and roof planes from orthorectified RGB imagery plus photogrammetric DSM, then vectorizes planes and constructs LoD2 models.",
+      "inputs": [
+        "orthophoto_image_chip",
+        "dsm_raster"
+      ],
+      "outputs": [
+        "roof_plane_set",
+        "lod2_building_model"
+      ],
+      "planning_priority": "research_reference",
+      "production_allowed": "unknown",
+      "commercial_allowed": "unknown",
+      "requires_human_review": false,
+      "payload_schema": "component_specific_payload_v1",
+      "free_sources_tools": [
+        "PLANES4LOD2 paper architecture",
+        "PyTorch/TensorFlow reimplementation",
+        "GPUB/Roof3D-style training data"
+      ],
+      "paid_sources_tools": [],
+      "agent_notes": "Use as the main RGB+DSM fusion expert after the LiDAR branch. Especially useful when DSM/imagery are good and LiDAR-only plane boundaries are weak.",
+      "canonical_path": "components/research/rgb_dsm_geometry/research.planes4lod2_rgb_dsm.yaml"
+    },
+    {
+      "id": "research.stdl_proj_rooftops",
+      "name": "STDL proj-rooftops usable-surface workflows",
+      "component_kind": "estimator",
+      "category": "research_rooftop_usable_area",
+      "role": "MIT-licensed workflows using aerial imagery and/or LiDAR point clouds to evaluate available rooftop surface by detecting occupied/free rooftop objects.",
+      "inputs": [
+        "orthophoto_image_chip",
+        "lidar_point_cloud",
+        "selected_building"
+      ],
+      "outputs": [
+        "obstruction_polygon_set",
+        "usable_rooftop_area_estimate"
+      ],
+      "planning_priority": "research_reference",
+      "production_allowed": "unknown",
+      "commercial_allowed": "unknown",
+      "requires_human_review": false,
+      "payload_schema": "component_specific_payload_v1",
+      "free_sources_tools": [
+        "swiss-territorial-data-lab/proj-rooftops",
+        "Open3D",
+        "segment-geospatial",
+        "random forest workflows"
+      ],
+      "paid_sources_tools": [],
+      "agent_notes": "Use after total-area estimation to classify usable/occupied surface and support solar/obstruction workflows.",
+      "canonical_path": "components/research/usable_area/research.stdl_proj_rooftops.yaml"
+    },
+    {
+      "id": "selector.footprint_selection",
+      "name": "Correct-building selector",
+      "component_kind": "selector",
+      "category": "matching",
+      "role": "Choose the target roof/building among multiple candidate structures on or near a parcel.",
+      "inputs": [
+        "geocoded_point",
+        "parcel_polygon",
+        "building_footprint_set"
+      ],
+      "outputs": [
+        "selected_building"
+      ],
+      "planning_priority": "optional",
+      "production_allowed": "unknown",
+      "commercial_allowed": "unknown",
+      "requires_human_review": false,
+      "payload_schema": "selected_building_v1",
+      "free_sources_tools": [
+        "Shapely/GeoPandas spatial predicates",
+        "custom scoring rules"
+      ],
+      "paid_sources_tools": [],
+      "agent_notes": "Return uncertainty. Do not silently assume largest polygon is the house.",
+      "canonical_path": "components/selector/selector.footprint_selection.yaml"
+    },
+    {
+      "id": "selector.lidar_source_selector",
+      "name": "LiDAR Source Selector",
+      "component_kind": "selector",
+      "category": "source_selection",
+      "role": "Rank and choose LiDAR providers without merging the providers into one component.",
+      "inputs": [
+        "geocoded_point",
+        "selected_building"
+      ],
+      "outputs": [
+        "selected_component_plan"
+      ],
+      "planning_priority": "primary",
+      "production_allowed": true,
+      "commercial_allowed": true,
+      "requires_human_review": false,
+      "payload_schema": "selected_component_plan_v1",
+      "free_sources_tools": [],
+      "paid_sources_tools": [],
+      "agent_notes": "Selects components; does not fetch LiDAR itself. Keep each API as a separate source component.",
+      "canonical_path": "components/selector/selector.lidar_source_selector.yaml"
+    },
+    {
+      "id": "source.county_arcgis_discovery",
+      "name": "County/city ArcGIS REST service discovery",
+      "component_kind": "source",
+      "category": "data_discovery",
+      "role": "Find public parcel, address point, building footprint, permit, imagery, and zoning layers exposed by local GIS servers.",
+      "inputs": [
+        "geocoded_point"
+      ],
+      "outputs": [
+        "source_catalog"
+      ],
+      "planning_priority": "optional",
+      "production_allowed": "unknown",
+      "commercial_allowed": "unknown",
+      "requires_human_review": false,
+      "payload_schema": "component_specific_payload_v1",
+      "free_sources_tools": [
+        "ArcGIS REST Services Directory",
+        "CKAN/open-data catalogs",
+        "Socrata portals"
+      ],
+      "paid_sources_tools": [],
+      "agent_notes": "Build adapters per jurisdiction. Store discovered service metadata and last successful query.",
+      "canonical_path": "components/source/data_discovery/source.county_arcgis_discovery.yaml"
+    },
+    {
+      "id": "source.building_footprints_county",
+      "name": "County/city building footprints",
+      "component_kind": "source",
+      "category": "building_footprints",
+      "role": "Retrieve local building footprint polygons, often higher quality than national ML-generated footprints.",
+      "inputs": [
+        "parcel_polygon",
+        "source_catalog"
+      ],
+      "outputs": [
+        "building_footprint_set"
+      ],
+      "planning_priority": "optional",
+      "production_allowed": "unknown",
+      "commercial_allowed": "unknown",
+      "requires_human_review": false,
+      "payload_schema": "building_footprint_set_v1",
+      "free_sources_tools": [
+        "County/city ArcGIS FeatureServer layers",
+        "local open data portals"
+      ],
+      "paid_sources_tools": [],
+      "agent_notes": "Prefer over OSM/Microsoft when recent and locally maintained.",
+      "canonical_path": "components/source/footprints/source.building_footprints_county.yaml"
+    },
+    {
+      "id": "source.building_footprints_microsoft_us",
+      "name": "Microsoft U.S. Building Footprints",
+      "component_kind": "source",
+      "category": "building_footprints",
+      "role": "Retrieve candidate building footprint polygons near a geocoded point or parcel.",
+      "inputs": [
+        "building_search_bounds"
+      ],
+      "outputs": [
+        "building_footprint_set"
+      ],
+      "planning_priority": "fallback",
+      "production_allowed": "unknown",
+      "commercial_allowed": "unknown",
+      "requires_human_review": false,
+      "payload_schema": "building_footprint_set_v1",
+      "free_sources_tools": [
+        "Microsoft USBuildingFootprints",
+        "Microsoft USBuildingFootprints GitHub data"
+      ],
+      "paid_sources_tools": [],
+      "agent_notes": "Good national fallback; local/county footprints may be more accurate. Track ODbL obligations.\nUseful national fallback. Spatial-index by state/region before production use.",
+      "canonical_path": "components/source/footprints/source.building_footprints_microsoft_us.yaml"
+    },
+    {
+      "id": "source.building_footprints_osm",
+      "name": "OpenStreetMap building polygons via Overpass",
+      "component_kind": "source",
+      "category": "building_footprints",
+      "role": "Retrieve community-mapped building polygons and tags.",
+      "inputs": [
+        "building_search_bounds"
+      ],
+      "outputs": [
+        "building_footprint_set"
+      ],
+      "planning_priority": "fallback",
+      "production_allowed": "unknown",
+      "commercial_allowed": "unknown",
+      "requires_human_review": false,
+      "payload_schema": "building_footprint_set_v1",
+      "free_sources_tools": [
+        "Overpass API",
+        "OSM extracts"
+      ],
+      "paid_sources_tools": [],
+      "agent_notes": "Great fallback and cross-check. Consider local extracts for bulk use.",
+      "canonical_path": "components/source/footprints/source.building_footprints_osm.yaml"
+    },
     {
       "id": "source.geocode_census",
       "name": "U.S. Census Geocoder",
@@ -24,7 +708,89 @@
         "Census Geocoder REST API"
       ],
       "paid_sources_tools": [],
-      "agent_notes": "Good free default geocoder. Cross-check if rooftop-level precision matters."
+      "agent_notes": "Good free default geocoder. Cross-check if rooftop-level precision matters.\nGood default free geocoder. Use with a second geocoder or county address-point service when building-level precision matters.",
+      "canonical_path": "components/source/geocoding/source.geocode_census.yaml"
+    },
+    {
+      "id": "source.geocode_nominatim",
+      "name": "OpenStreetMap Nominatim geocoder",
+      "component_kind": "source",
+      "category": "geocoding",
+      "role": "Open-source geocoder and reverse geocoder using OSM data.",
+      "inputs": [
+        "normalized_address"
+      ],
+      "outputs": [
+        "geocoded_point"
+      ],
+      "planning_priority": "optional",
+      "production_allowed": "unknown",
+      "commercial_allowed": "unknown",
+      "requires_human_review": false,
+      "payload_schema": "geocoded_point_v1",
+      "free_sources_tools": [
+        "Nominatim public API",
+        "self-hosted Nominatim"
+      ],
+      "paid_sources_tools": [
+        "commercial Nominatim hosts"
+      ],
+      "agent_notes": "Use sparingly or self-host for scale. Good cross-check for Census/Google/county results.",
+      "canonical_path": "components/source/geocoding/source.geocode_nominatim.yaml"
+    },
+    {
+      "id": "source.naip_imagery",
+      "name": "NAIP Aerial Imagery",
+      "component_kind": "source",
+      "category": "imagery",
+      "role": "Retrieve georeferenced overhead imagery around the selected building.",
+      "inputs": [
+        "building_search_bounds"
+      ],
+      "outputs": [
+        "orthophoto_image_chip"
+      ],
+      "planning_priority": "primary",
+      "production_allowed": "unknown",
+      "commercial_allowed": "unknown",
+      "requires_human_review": false,
+      "payload_schema": "orthophoto_image_chip_v1",
+      "free_sources_tools": [
+        "USDA/NAIP",
+        "USGS NAIP ImageServer",
+        "Microsoft Planetary Computer NAIP",
+        "USGS National Map NAIP ImageServer",
+        "Google Earth Engine NAIP dataset"
+      ],
+      "paid_sources_tools": [],
+      "agent_notes": "Use for segmentation, tree/occlusion signals, and overlays. Do not infer pitch from NAIP alone unless paired with additional methods.\nGood for QA, roof mask segmentation, vegetation detection using NIR, and manual-review overlays.",
+      "canonical_path": "components/source/imagery/source.naip_imagery.yaml"
+    },
+    {
+      "id": "source.lidar_opentopography_api",
+      "name": "OpenTopography LiDAR API",
+      "component_kind": "source",
+      "category": "elevation_lidar",
+      "role": "Alternative LiDAR/topographic source for areas indexed by OpenTopography.",
+      "inputs": [
+        "building_search_bounds",
+        "selected_building"
+      ],
+      "outputs": [
+        "lidar_point_cloud"
+      ],
+      "planning_priority": "fallback",
+      "production_allowed": "unknown",
+      "commercial_allowed": "unknown",
+      "requires_human_review": false,
+      "payload_schema": "lidar_point_cloud_v1",
+      "free_sources_tools": [
+        "OpenTopography API",
+        "OpenTopography APIs"
+      ],
+      "paid_sources_tools": [],
+      "agent_notes": "Keep separate from USGS 3DEP. Coverage, license, and API behavior are dataset-dependent.\nUseful for areas where OpenTopography indexes relevant local LiDAR or processed DSM/DEM data.",
+      "canonical_path": "components/source/lidar/source.lidar_opentopography_api.yaml"
     },
     {
       "id": "source.lidar_usgs_3dep_ept",
@@ -50,79 +816,185 @@
         "PDAL readers.ept"
       ],
       "paid_sources_tools": [],
-      "agent_notes": "Prefer EPT for small spatial queries. Log point density, CRS, acquisition date, and source project."
+      "agent_notes": "Prefer EPT for small spatial queries. Log point density, CRS, acquisition date, and source project.\nPrefer EPT for small spatial queries. Log EPT source, point density, CRS, and date.",
+      "canonical_path": "components/source/lidar/source.lidar_usgs_3dep_ept.yaml"
     },
     {
-      "id": "source.lidar_opentopography_api",
-      "name": "OpenTopography LiDAR API",
+      "id": "source.google_solar_optional",
+      "name": "Google Solar API optional benchmark",
       "component_kind": "source",
-      "category": "elevation_lidar",
-      "role": "Alternative LiDAR/topographic source for areas indexed by OpenTopography.",
+      "category": "optional_paid_or_quota_api",
+      "role": "Optional direct roof segment/statistics source or validation benchmark; may not fit the 'free only' constraint at scale.",
       "inputs": [
-        "building_search_bounds",
-        "selected_building"
+        "geocoded_point"
       ],
       "outputs": [
-        "lidar_point_cloud"
+        "google_solar_insights",
+        "roof_area_estimate"
       ],
-      "planning_priority": "fallback",
+      "planning_priority": "optional",
       "production_allowed": "unknown",
       "commercial_allowed": "unknown",
       "requires_human_review": false,
-      "payload_schema": "lidar_point_cloud_v1",
+      "payload_schema": "roof_area_estimate_v1",
       "free_sources_tools": [
-        "OpenTopography API"
+        "possible free-tier/limited testing depending on account/pricing"
       ],
-      "paid_sources_tools": [],
-      "agent_notes": "Keep separate from USGS 3DEP. Coverage, license, and API behavior are dataset-dependent."
+      "paid_sources_tools": [
+        "Google Maps Platform Solar API"
+      ],
+      "agent_notes": "Useful as a benchmark or optional source, not required for the free pipeline.",
+      "canonical_path": "components/source/optional_paid/source.google_solar_optional.yaml"
     },
     {
-      "id": "source.naip_imagery",
-      "name": "NAIP Aerial Imagery",
+      "id": "source.paid_property_data_optional",
+      "name": "Paid property/parcel/building data aggregators",
       "component_kind": "source",
-      "category": "imagery",
-      "role": "Retrieve georeferenced overhead imagery around the selected building.",
+      "category": "optional_paid_data",
+      "role": "Optional fallback/enrichment for parcel/building/assessor attributes when public sources are inconsistent.",
       "inputs": [
-        "building_search_bounds"
+        "normalized_address",
+        "geocoded_point"
       ],
       "outputs": [
-        "orthophoto_image_chip"
-      ],
-      "planning_priority": "primary",
-      "production_allowed": "unknown",
-      "commercial_allowed": "unknown",
-      "requires_human_review": false,
-      "payload_schema": "orthophoto_image_chip_v1",
-      "free_sources_tools": [
-        "USDA/NAIP",
-        "USGS NAIP ImageServer",
-        "Microsoft Planetary Computer NAIP"
-      ],
-      "paid_sources_tools": [],
-      "agent_notes": "Use for segmentation, tree/occlusion signals, and overlays. Do not infer pitch from NAIP alone unless paired with additional methods."
-    },
-    {
-      "id": "source.building_footprints_microsoft_us",
-      "name": "Microsoft U.S. Building Footprints",
-      "component_kind": "source",
-      "category": "building_footprints",
-      "role": "Retrieve candidate building footprint polygons near a geocoded point or parcel.",
-      "inputs": [
-        "building_search_bounds"
-      ],
-      "outputs": [
+        "property_record",
+        "parcel_polygon",
         "building_footprint_set"
       ],
-      "planning_priority": "fallback",
+      "planning_priority": "optional",
       "production_allowed": "unknown",
       "commercial_allowed": "unknown",
       "requires_human_review": false,
       "payload_schema": "building_footprint_set_v1",
-      "free_sources_tools": [
-        "Microsoft USBuildingFootprints"
+      "free_sources_tools": [],
+      "paid_sources_tools": [
+        "Regrid",
+        "ATTOM",
+        "CoreLogic/Cotality"
       ],
-      "paid_sources_tools": [],
-      "agent_notes": "Good national fallback; local/county footprints may be more accurate. Track ODbL obligations."
+      "agent_notes": "Treat as enrichment or fallback; track provenance to avoid circular validation.",
+      "canonical_path": "components/source/optional_paid/source.paid_property_data_optional.yaml"
+    },
+    {
+      "id": "source.parcel_query_arcgis",
+      "name": "County parcel query",
+      "component_kind": "source",
+      "category": "parcel",
+      "role": "Resolve geocode point to parcel polygon and parcel attributes.",
+      "inputs": [
+        "geocoded_point",
+        "source_catalog"
+      ],
+      "outputs": [
+        "parcel_polygon",
+        "property_record"
+      ],
+      "planning_priority": "optional",
+      "production_allowed": "unknown",
+      "commercial_allowed": "unknown",
+      "requires_human_review": false,
+      "payload_schema": "component_specific_payload_v1",
+      "free_sources_tools": [
+        "County GIS FeatureServer query",
+        "state parcel aggregations"
+      ],
+      "paid_sources_tools": [
+        "Regrid",
+        "ATTOM",
+        "CoreLogic/Cotality"
+      ],
+      "agent_notes": "Use spatialRel=intersects for point-in-parcel. Store source URL and query timestamp.",
+      "canonical_path": "components/source/parcel/source.parcel_query_arcgis.yaml"
+    },
+    {
+      "id": "source.assessor_records",
+      "name": "County assessor/property record retrieval",
+      "component_kind": "source",
+      "category": "public_records",
+      "role": "Retrieve property attributes and, where available, building sketches/roof attributes.",
+      "inputs": [
+        "normalized_address",
+        "parcel_polygon"
+      ],
+      "outputs": [
+        "property_record"
+      ],
+      "planning_priority": "optional",
+      "production_allowed": "unknown",
+      "commercial_allowed": "unknown",
+      "requires_human_review": false,
+      "payload_schema": "component_specific_payload_v1",
+      "free_sources_tools": [
+        "County assessor websites",
+        "ArcGIS/public portals",
+        "PDF/HTML parsers"
+      ],
+      "paid_sources_tools": [
+        "ATTOM",
+        "CoreLogic/Cotality",
+        "Regrid enrichments"
+      ],
+      "agent_notes": "Good for cross-checking selected footprint and stories; do not treat living area as roof area.",
+      "canonical_path": "components/source/public_records/source.assessor_records.yaml"
+    },
+    {
+      "id": "source.permit_records",
+      "name": "Permit and plan-record retrieval",
+      "component_kind": "source",
+      "category": "public_records",
+      "role": "Find remodel/addition/roof permits and sometimes plan drawings that reveal roof geometry or data freshness.",
+      "inputs": [
+        "normalized_address",
+        "parcel_polygon"
+      ],
+      "outputs": [
+        "permit_record_set"
+      ],
+      "planning_priority": "optional",
+      "production_allowed": "unknown",
+      "commercial_allowed": "unknown",
+      "requires_human_review": false,
+      "payload_schema": "component_specific_payload_v1",
+      "free_sources_tools": [
+        "City/county permit portals",
+        "public-record request systems"
+      ],
+      "paid_sources_tools": [
+        "permit-data aggregators"
+      ],
+      "agent_notes": "Useful for data-date validation: if a major addition happened after LiDAR/imagery, downweight old geometry.",
+      "canonical_path": "components/source/public_records/source.permit_records.yaml"
+    },
+    {
+      "id": "transform.addr_normalize",
+      "name": "Address normalization and parsing",
+      "component_kind": "transformation",
+      "category": "address",
+      "role": "Convert messy user-provided addresses into structured address fields and canonical strings.",
+      "inputs": [
+        "raw_address"
+      ],
+      "outputs": [
+        "normalized_address"
+      ],
+      "planning_priority": "optional",
+      "production_allowed": "unknown",
+      "commercial_allowed": "unknown",
+      "requires_human_review": false,
+      "payload_schema": "component_specific_payload_v1",
+      "free_sources_tools": [
+        "libpostal",
+        "usaddress",
+        "custom regex/rules"
+      ],
+      "paid_sources_tools": [
+        "Smarty",
+        "Melissa",
+        "Loqate",
+        "Google Address Validation API"
+      ],
+      "agent_notes": "Run before geocoding. Preserve the original address. Normalize but do not destructively overwrite.",
+      "canonical_path": "components/transformation/address/transform.addr_normalize.yaml"
     },
     {
       "id": "transform.projected_crs_geometry",
@@ -147,184 +1019,8 @@
         "Shapely"
       ],
       "paid_sources_tools": [],
-      "agent_notes": "Never compute roof area from coordinates in degrees. Local UTM is usually acceptable for one property."
-    },
-    {
-      "id": "selector.lidar_source_selector",
-      "name": "LiDAR Source Selector",
-      "component_kind": "selector",
-      "category": "source_selection",
-      "role": "Rank and choose LiDAR providers without merging the providers into one component.",
-      "inputs": [
-        "geocoded_point",
-        "selected_building"
-      ],
-      "outputs": [
-        "selected_component_plan"
-      ],
-      "planning_priority": "primary",
-      "production_allowed": true,
-      "commercial_allowed": true,
-      "requires_human_review": false,
-      "payload_schema": "selected_component_plan_v1",
-      "free_sources_tools": [],
-      "paid_sources_tools": [],
-      "agent_notes": "Selects components; does not fetch LiDAR itself. Keep each API as a separate source component."
-    },
-    {
-      "id": "estimator.roof_plane_fit_lidar",
-      "name": "LiDAR Roof-Plane Area Estimator",
-      "component_kind": "estimator",
-      "category": "roof_area",
-      "role": "Produce a quantitative roof-area estimate from a selected building and LiDAR point cloud.",
-      "inputs": [
-        "lidar_point_cloud",
-        "selected_building"
-      ],
-      "outputs": [
-        "roof_area_estimate"
-      ],
-      "planning_priority": "primary",
-      "production_allowed": true,
-      "commercial_allowed": true,
-      "requires_human_review": false,
-      "payload_schema": "roof_area_estimate_v1",
-      "free_sources_tools": [
-        "PDAL",
-        "laspy",
-        "NumPy",
-        "scikit-learn RANSAC"
-      ],
-      "paid_sources_tools": [],
-      "agent_notes": "Estimator component: returns area_ft2 and uncertainty. Reject if point density/residuals fail quality gates."
-    },
-    {
-      "id": "estimator.footprint_pitch_area",
-      "name": "Footprint \u00d7 Pitch Area Estimator",
-      "component_kind": "estimator",
-      "category": "roof_area",
-      "role": "Produce an approximate roof surface area estimate when detailed 3D geometry is unavailable.",
-      "inputs": [
-        "selected_building",
-        "pitch_estimate"
-      ],
-      "outputs": [
-        "roof_area_estimate"
-      ],
-      "planning_priority": "fallback",
-      "production_allowed": true,
-      "commercial_allowed": true,
-      "requires_human_review": false,
-      "payload_schema": "roof_area_estimate_v1",
-      "free_sources_tools": [
-        "GeoPandas",
-        "Shapely",
-        "simple math"
-      ],
-      "paid_sources_tools": [],
-      "agent_notes": "Keep uncertainty wide unless pitch is measured. Useful sanity-check baseline even when better estimators exist."
-    },
-    {
-      "id": "quality.lidar_quality_assessor",
-      "name": "LiDAR Quality Assessor",
-      "component_kind": "quality_assessor",
-      "category": "quality",
-      "role": "Score point density, date, vegetation contamination, CRS confidence, and fit suitability.",
-      "inputs": [
-        "lidar_point_cloud"
-      ],
-      "outputs": [
-        "quality_report"
-      ],
-      "planning_priority": "primary",
-      "production_allowed": true,
-      "commercial_allowed": true,
-      "requires_human_review": false,
-      "payload_schema": "quality_report_v1",
-      "free_sources_tools": [
-        "NumPy",
-        "PDAL",
-        "laspy"
-      ],
-      "paid_sources_tools": [],
-      "agent_notes": "Low quality should trigger automated fallback or cannot-estimate, not manual review."
-    },
-    {
-      "id": "fusion.roof_area_moe",
-      "name": "Roof Area Mixture-of-Experts Fusion",
-      "component_kind": "fusion",
-      "category": "model_combination",
-      "role": "Fuse independent area estimates or choose the most reliable estimator under automated rules.",
-      "inputs": [
-        "roof_area_estimate",
-        "quality_report"
-      ],
-      "outputs": [
-        "fused_roof_area_estimate"
-      ],
-      "planning_priority": "primary",
-      "production_allowed": true,
-      "commercial_allowed": true,
-      "requires_human_review": false,
-      "payload_schema": "roof_area_estimate_v1",
-      "free_sources_tools": [
-        "scikit-learn optional",
-        "custom rules"
-      ],
-      "paid_sources_tools": [],
-      "agent_notes": "Weighted averaging can be worse than selecting the best expert. Start rule-based; calibrate only with ground truth."
-    },
-    {
-      "id": "product_decision.automated_return_policy",
-      "name": "Automated Return / Cannot-Estimate Policy",
-      "component_kind": "product_decision",
-      "category": "product_decision",
-      "role": "Replace manual review with fully automated product decisions.",
-      "inputs": [
-        "fused_roof_area_estimate",
-        "quality_report"
-      ],
-      "outputs": [
-        "product_decision"
-      ],
-      "planning_priority": "primary",
-      "production_allowed": true,
-      "commercial_allowed": true,
-      "requires_human_review": false,
-      "payload_schema": "product_decision_v1",
-      "free_sources_tools": [
-        "custom rules"
-      ],
-      "paid_sources_tools": [],
-      "agent_notes": "No manual review. If confidence is inadequate, return cannot_estimate or trigger automated fallback sources."
-    },
-    {
-      "id": "dev.manual_labeling_workbench",
-      "name": "Development-Only Manual Labeling Workbench",
-      "component_kind": "development_only",
-      "category": "development_only",
-      "role": "Support dataset creation, debugging, and validation during development.",
-      "inputs": [
-        "orthophoto_image_chip",
-        "lidar_point_cloud"
-      ],
-      "outputs": [
-        "quality_report"
-      ],
-      "planning_priority": "development_only",
-      "production_allowed": false,
-      "commercial_allowed": false,
-      "requires_human_review": false,
-      "payload_schema": "development_label_v1",
-      "free_sources_tools": [
-        "QGIS",
-        "Leaflet",
-        "Jupyter"
-      ],
-      "paid_sources_tools": [
-        "Mapbox/Google basemaps optional"
-      ],
-      "agent_notes": "Never include in production pipeline. Useful for labels, QA, and failure analysis."
+      "agent_notes": "Never compute roof area from coordinates in degrees. Local UTM is usually acceptable for one property.\nFor one house, local UTM via estimate_utm_crs is usually fine. State Plane may be better if local data uses it.",
+      "canonical_path": "components/transformation/geometry/transform.projected_crs_geometry.yaml"
     }
   ]
 }
